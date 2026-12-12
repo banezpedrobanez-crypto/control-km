@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mileage & Maintenance Tracker – Free app for motorcycle and car</title>
+<meta name="description" content="Free mileage and maintenance app for motorcycle and car. Snap the dashboard and the mileage is saved for you. Oil change reminders, fuel from your Gmail and more.">
+<meta name="keywords" content="mileage tracker, maintenance tracker, motorcycle mileage app, car mileage log, oil change reminder, fuel log, odometer">
+<link rel="canonical" href="https://controlkilometraje.pages.dev/en/">
+<link rel="alternate" hreflang="es" href="https://controlkilometraje.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://controlkilometraje.pages.dev/en/">
+<link rel="alternate" hreflang="x-default" href="https://controlkilometraje.pages.dev/">
+<meta property="og:title" content="Mileage & Maintenance Tracker">
+<meta property="og:description" content="Free mileage and maintenance app for motorcycle and car.">
+<meta property="og:image" content="https://controlkilometraje.pages.dev/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070A12">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Control de Kilometraje y Mantenimiento","applicationCategory":"UtilitiesApplication","operatingSystem":"Android, iOS, Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free mileage and maintenance app for motorcycle and car."}</script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070A12;color:#EAF2FF;font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
+.luz{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
+.w{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 20px}
+.barra{position:sticky;top:0;z-index:5;background:rgba(7,10,18,.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.08)}
+.barra .w{display:flex;align-items:center;gap:12px;height:64px}
+.barra img{width:38px;height:38px;border-radius:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:25px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.prim{background:linear-gradient(90deg,#19E3C8,#7B5CFF);color:#070A12;box-shadow:0 0 30px rgba(25,227,200,.45)}
+.sec{background:rgba(255,255,255,.08);color:#EAF2FF;border:1px solid rgba(255,255,255,.16)}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(34px,7vw,58px);line-height:1.05;margin:0}
+h2{font-family:'Space Grotesk',sans-serif;font-size:28px;margin:0 0 18px}
+p{color:#B6C4D6;line-height:1.6}
+.hero{display:flex;flex-wrap:wrap;gap:36px;align-items:center;padding:56px 0 40px}
+.hero>div{flex:1 1 320px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.t{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px}
+.t b{display:block;font-size:16px;margin-bottom:6px;color:#fff}
+.pasos li{margin-bottom:10px;color:#B6C4D6;line-height:1.5}
+footer{padding:40px 0;color:#7F90A6;font-size:13px}
+a{color:#2EF0D2}
+#ios{display:none}
+</style>
+</head>
+<body>
+<div class="luz" style="width:520px;height:520px;background:#19E3C8;opacity:.18;top:-160px;left:-200px"></div>
+<div class="luz" style="width:480px;height:480px;background:#7B5CFF;opacity:.28;top:260px;right:-200px"></div>
+
+<div class="barra"><div class="w">
+  <img src="/icon-192.png" alt="Mileage tracker icon">
+  <strong style="flex:1">Mileage Tracker</strong>
+  <button class="btn prim instalar" style="height:42px">Install</button>
+</div></div>
+
+<main class="w">
+  <section class="hero">
+    <div>
+      <h1>Mileage &amp; Maintenance Tracker</h1>
+      <p style="font-size:18px">Free mileage and maintenance app for motorcycle and car. Snap a photo of the dashboard and the app saves the mileage for you.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
+        <button class="btn prim instalar">Install free</button>
+        <a class="btn sec" href="/app.html">Open in browser</a>
+      </div>
+      <p id="ios" style="margin-top:14px">On iPhone: tap <b>Share</b>, then <b>"Add to Home Screen"</b>.</p>
+    </div>
+    <div style="text-align:center"><img src="/icon-512.png" alt="Control de Kilometraje" style="width:min(300px,70vw);border-radius:64px;box-shadow:0 30px 80px rgba(0,0,0,.6)"></div>
+  </section>
+
+  <section style="padding:20px 0 40px">
+    <h2>What it does</h2>
+    <div class="tarjetas">
+      <div class="t"><b>📷 Dashboard photo</b>The app reads the mileage in the background.</div>
+      <div class="t"><b>🔧 Maintenance</b>Reminders for oil, chain, tires and brakes based on your mileage.</div>
+      <div class="t"><b>⛽ Fuel</b>Logged from your bank alerts in Gmail, a receipt photo, or by hand.</div>
+      <div class="t"><b>📊 History</b>Weekly distance and monthly costs. Your data stays in your own Google Sheet.</div>
+      <div class="t"><b>🌙 Day &amp; night</b>Follows your phone theme.</div>
+      <div class="t"><b>🌎 For everyone</b>English or Spanish, km or miles, and your local currency.</div>
+    </div>
+  </section>
+
+  <section style="padding:10px 0 40px">
+    <h2>How to start</h2>
+    <ol class="pasos">
+      <li>Tap <b>Install</b> (or open it in the browser).</li>
+      <li>Sign in with <b>your Google account</b>. Use the Gmail where your bank alerts arrive so fuel is logged automatically.</li>
+      <li>Accept the permissions. If Google shows "unverified app", tap <b>Advanced</b>, then <b>Go to Control de Kilometraje</b>.</li>
+      <li>Enter your name, your vehicle and current mileage. Done!</li>
+    </ol>
+    <p>Your data is saved in <b>your</b> Google Drive, not on someone else's server. <a href="/privacidad.html">Privacy</a></p>
+  </section>
+</main>
+
+<footer class="w">Mileage &amp; Maintenance Tracker · Free · <a href="/">Español</a> · <a href="/privacidad.html">Privacy</a></footer>
+
+<script>
+var evento = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evento = e; });
+var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+document.querySelectorAll('.instalar').forEach(function (b) {
+  b.onclick = function () {
+    if (evento) { evento.prompt(); evento.userChoice.then(function () { evento = null; }); }
+    else if (ios) { document.getElementById('ios').style.display = 'block'; }
+    else { location.href = '/app.html'; }
+  };
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+</script>
+</body>
+</html>
