@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070A12;--tx:#EAF2FF;--sub:#9FB3C8;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--track:rgba(255,255,255,.1);--nav:rgba(20,26,42,.82);--acc:#2EF0D2;--warn:#FFC489;--warnBg:rgba(255,170,80,.14);--ok:#2EF0D2;--bad:#FF7A90;--o1:.22;--o2:.3;--inp:rgba(255,255,255,.06)}
+html.dia{--bg:#E9EEF6;--tx:#0B1220;--sub:#4B5B72;--card:rgba(255,255,255,.78);--bd:rgba(11,18,32,.09);--track:rgba(11,18,32,.08);--nav:rgba(255,255,255,.88);--acc:#0A8F7E;--warn:#9A4A00;--warnBg:rgba(255,150,40,.16);--ok:#0A8F7E;--bad:#C2324A;--o1:.28;--o2:.16;--inp:rgba(11,18,32,.04)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;min-height:100%}
+body{overflow-x:hidden}
+.luz{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.l1{width:420px;height:420px;background:#19E3C8;opacity:var(--o1);top:-80px;left:-200px}
+.l2{width:380px;height:380px;background:#7B5CFF;opacity:var(--o2);top:320px;right:-180px}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:22px 18px 110px}
+h1,h2,h3{margin:0}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.fila{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:12px}
+.gr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.num{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.btn{height:52px;border-radius:26px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;color:var(--tx);background:var(--card);border:1px solid var(--bd)}
+.prim{background:linear-gradient(90deg,#19E3C8,#7B5CFF);color:#070A12;border:0;box-shadow:0 0 30px rgba(25,227,200,.4)}
+.grande{height:66px;border-radius:33px;font-size:16px}
+.chip{height:40px;padding:0 15px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--acc);background:rgba(46,240,210,.14)}
+label{font-size:12.5px;color:var(--sub)}
+input,select{width:100%;height:48px;border-radius:14px;border:1px solid var(--bd);background:var(--inp);color:var(--tx);font:inherit;font-size:16px;padding:0 14px;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+.aviso{background:var(--warnBg);color:var(--warn);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:600}
+.lista>div{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:18px;background:var(--card);border:1px solid var(--bd);margin-bottom:8px}
+.ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:800}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:490px;height:66px;border-radius:33px;background:var(--nav);border:1px solid var(--bd);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;align-items:center;justify-content:space-around;z-index:5}
+nav button{height:46px;min-width:46px;border-radius:23px;border:0;background:transparent;color:var(--sub);display:flex;align-items:center;gap:6px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+nav button.on{background:rgba(46,240,210,.16);color:var(--acc)}
+nav button span{display:none}nav button.on span{display:inline}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.hoja{width:100%;max-width:520px;background:var(--bg);border-top:1px solid var(--bd);border-radius:28px 28px 0 0;padding:22px 18px 30px;max-height:88vh;overflow:auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:16px;background:var(--nav);border:1px solid var(--bd);color:var(--tx);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;z-index:20;display:none;max-width:90%}
+.seg{display:flex;padding:3px;border-radius:20px;background:var(--card);border:1px solid var(--bd)}
+.seg button{height:34px;padding:0 11px;border-radius:17px;border:0;background:transparent;color:var(--sub);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.gira{display:inline-block;width:14px;height:14px;border:2px solid var(--acc);border-top-color:transparent;border-radius:50%;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.oculto{display:none!important}
+.cargando{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+</style>
+</head>
+<body>
+<div class="luz l1"></div><div class="luz l2"></div>
+<div id="app"><div class="cargando"><div class="gira" style="width:34px;height:34px"></div><div class="sub" id="carg">Abriendo…</div></div></div>
+<nav id="nav" class="oculto"></nav>
+<div id="toast"></div>
+<input type="file" id="fotoKm" accept="image/*" capture="environment" class="oculto">
+<input type="file" id="fotoGas" accept="image/*" capture="environment" class="oculto">
+
+<script>
+/* Control de Kilometraje y Mantenimiento — diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 */
+var D = null, VISTA = 'inicio', PEND = [], MOTIVO = '';
+var IDI = (navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es';
+
+var T = {
+  es: { hola: ['Buenos días', 'Buenas tardes', 'Buenas noches'], inicio: 'Inicio', hist: 'Historial', mant: 'Mantenimiento', ajus: 'Ajustes', total: 'totales', mes: 'Este mes', gas: 'Gasolina', viajes: 'Viajes', foto: 'Foto del tablero', anotarGas: 'Anotar gasolina', leyendo: 'Leyendo la foto…', guardado: 'Viaje guardado', faltaKm: 'No pude leer una foto. Escribe el km:', guardar: 'Guardar', cancelar: 'Cancelar', aceite: 'Aceite en', alLlegar: 'al llegar a', vencido: '¡Toca hacerlo!', faltan: 'Faltan', hecho: 'Ya lo hice', agregar: '+ Agregar', confirmarGas: '¿Cargaste gasolina?', si: 'Sí', no: 'No', ultimo: 'Último viaje', sinViajes: 'Todavía no hay viajes. Toma la primera foto del tablero.', empezar: 'Empezar', manual: 'Escribir a mano' },
+  en: { hola: ['Good morning', 'Good afternoon', 'Good evening'], inicio: 'Home', hist: 'History', mant: 'Maintenance', ajus: 'Settings', total: 'total', mes: 'This month', gas: 'Fuel', viajes: 'Trips', foto: 'Dashboard photo', anotarGas: 'Log fuel', leyendo: 'Reading photo…', guardado: 'Trip saved', faltaKm: 'Could not read a photo. Type the reading:', guardar: 'Save', cancelar: 'Cancel', aceite: 'Oil change in', alLlegar: 'at', vencido: 'Due now!', faltan: 'Left', hecho: 'Done', agregar: '+ Add', confirmarGas: 'Did you buy fuel?', si: 'Yes', no: 'No', ultimo: 'Last trip', sinViajes: 'No trips yet. Take your first dashboard photo.', empezar: 'Start', manual: 'Type it' }
+};
+function t(k) { return (T[IDI] && T[IDI][k]) || T.es[k] || k; }
+
+/* ---------- llamadas al servidor como promesas ---------- */
+function srv(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (ok, mal) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(mal);
+    r[fn].apply(r, args);
+  });
+}
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(m, ms) { var e = $('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, ms || 3200); }
+function u() { return (D && D.config && D.config.unidad) || 'km'; }
+function km(n) { return Math.round(n || 0).toLocaleString(IDI === 'en' ? 'en-US' : 'es-PE') ; }
+function dinero(n) { try { return new Intl.NumberFormat(IDI === 'en' ? 'en-US' : 'es-PE', { style: 'currency', currency: (D && D.config.moneda) || 'PEN' }).format(n || 0); } catch (e) { return (n || 0).toFixed(2); } }
+function saludo() { var h = new Date().getHours(); return t('hola')[h < 12 ? 0 : h < 19 ? 1 : 2]; }
+function fechaCorta(ms) { var d = new Date(ms); return d.toLocaleDateString(IDI === 'en' ? 'en-US' : 'es-PE', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(IDI === 'en' ? 'en-US' : 'es-PE', { hour: 'numeric', minute: '2-digit' }); }
+function guardarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function leerLocal(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+
+/* ---------- tema día / noche ---------- */
+function aplicarTema() {
+  var modo = leerLocal('tema') || (D && D.config.tema) || 'auto';
+  var oscuro = modo === 'noche' || (modo === 'auto' && (!window.matchMedia || !window.matchMedia('(prefers-color-scheme: light)').matches));
+  document.documentElement.classList.toggle('dia', !oscuro);
+  return modo;
+}
+if (window.matchMedia) try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', aplicarTema); } catch (e) {}
+
+/* ---------- arranque ---------- */
+function arrancar() {
+  aplicarTema();
+  var zona = ''; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  var cache = leerLocal('datos');
+  if (cache && !cache.nuevo) { D = cache; IDI = D.config.idioma || IDI; pintar(); }
+  srv('iniciar', zona).then(function (r) {
+    if (r.nuevo) { D = null; pintarBienvenida(r); return; }
+    D = r; IDI = D.config.idioma || IDI; guardarLocal('datos', D); aplicarTema(); pintar();
+  }).catch(function (e) { $('app').innerHTML = '<div class="cargando"><div class="aviso">No se pudo abrir: ' + esc(e.message) + '</div><button class="btn prim" onclick="location.reload()">Reintentar</button></div>'; });
+}
+
+/* ---------- bienvenida ---------- */
+function monedaPorDefecto() {
+  var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var l = navigator.language || '';
+  var m = { 'America/Lima': 'PEN', 'America/Mexico_City': 'MXN', 'America/Bogota': 'COP', 'America/Santiago': 'CLP', 'America/Argentina/Buenos_Aires': 'ARS', 'Europe/Madrid': 'EUR', 'America/Guayaquil': 'USD', 'America/La_Paz': 'BOB', 'America/Caracas': 'VES', 'America/Asuncion': 'PYG', 'America/Montevideo': 'UYU' };
+  if (m[z]) return m[z];
+  if (/^en-(US)/.test(l) || /^America\/(New_York|Chicago|Denver|Los_Angeles)/.test(z)) return 'USD';
+  if (/^Europe\//.test(z)) return 'EUR';
+  return 'USD';
+}
+function pintarBienvenida(r) {
+  $('nav').classList.add('oculto');
+  var millas = /^en-(US|GB)/.test(navigator.language || '');
+  var mon = monedaPorDefecto();
+  var monedas = ['PEN', 'USD', 'MXN', 'COP', 'CLP', 'ARS', 'BOB', 'EUR', 'GBP', 'BRL', 'UYU', 'PYG', 'VES', 'GTQ', 'CRC', 'DOP', 'HNL', 'NIO', 'PAB'];
+  $('app').innerHTML =
+    '<div class="col" style="gap:16px">' +
+    '<img src="https://controlkilometraje.pages.dev/icon-192.png" alt="" style="width:68px;height:68px;border-radius:20px">' +
+    '<div><h1 style="font-size:28px;line-height:1.15">' + (IDI === 'en' ? 'Your mileage,<br>on autopilot' : 'Tu kilometraje,<br>en piloto automático') + '</h1>' +
+    '<p class="sub" style="margin:8px 0 0;line-height:1.5">' + (IDI === 'en' ? 'Snap the dashboard and the app saves the reading for you.' : 'Toma foto del tablero y la app guarda el kilometraje sola.') + '</p></div>' +
+    '<div class="card col">' +
+    '<div><label for="w-nom">' + (IDI === 'en' ? 'Your name' : 'Tu nombre') + '</label><input id="w-nom" placeholder="' + (IDI === 'en' ? 'e.g. Alex' : 'Ej.: Pedro') + '"></div>' +
+    '<div class="fila"><button type="button" class="chip on" id="w-moto" style="flex:1">' + (IDI === 'en' ? 'Motorcycle' : 'Moto') + '</button><button type="button" class="chip" id="w-carro" style="flex:1">' + (IDI === 'en' ? 'Car' : 'Carro') + '</button></div>' +
+    '<div><label for="w-veh">' + (IDI === 'en' ? 'Vehicle name' : 'Nombre de tu moto o carro') + '</label><input id="w-veh" placeholder="' + (IDI === 'en' ? 'e.g. My bike' : 'Ej.: Mi moto') + '"></div>' +
+    '<div class="fila"><div style="flex:1"><label for="w-pla">' + (IDI === 'en' ? 'Plate' : 'Placa') + '</label><input id="w-pla" placeholder="ABC-123"></div>' +
+    '<div style="flex:1"><label for="w-km">' + (IDI === 'en' ? 'Current reading' : 'Km actual') + '</label><input id="w-km" inputmode="numeric" placeholder="0"></div></div>' +
+    '<div class="fila"><div style="flex:1"><label for="w-mon">' + (IDI === 'en' ? 'Currency' : 'Moneda') + '</label><select id="w-mon">' + monedas.map(function (m) { return '<option' + (m === mon ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+    '<div style="flex:1"><label for="w-uni">' + (IDI === 'en' ? 'Unit' : 'Unidad') + '</label><select id="w-uni"><option value="km"' + (millas ? '' : ' selected') + '>km</option><option value="mi"' + (millas ? ' selected' : '') + '>' + (IDI === 'en' ? 'miles' : 'millas') + '</option></select></div></div>' +
+    '</div>' +
+    '<p class="sub" style="line-height:1.5">' + (IDI === 'en' ? 'Fuel is detected from bank alerts in this Gmail: ' : 'La gasolina se detecta sola de los avisos de tu banco que llegan a este Gmail: ') + '<b>' + esc(r.correo || '') + '</b></p>' +
+    '<p class="aviso oculto" id="w-err"></p>' +
+    '<button class="btn prim grande" id="w-ir">' + t('empezar') + '</button></div>';
+  var tipo = 'Moto';
+  $('w-moto').onclick = function () { tipo = 'Moto'; this.classList.add('on'); $('w-carro').classList.remove('on'); };
+  $('w-carro').onclick = function () { tipo = 'Carro'; this.classList.add('on'); $('w-moto').classList.remove('on'); };
+  $('w-ir').onclick = function () {
+    var b = this, nom = $('w-nom').value.trim();
+    if (!nom) { $('w-err').textContent = IDI === 'en' ? 'Write your name' : 'Escribe tu nombre'; $('w-err').classList.remove('oculto'); return; }
+    b.disabled = true; b.innerHTML = '<span class="gira"></span>';
+    var zona = ''; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    srv('configurar', { nombre: nom, tipo: tipo, vehiculo: $('w-veh').value || (tipo === 'Moto' ? 'Mi moto' : 'Mi carro'), placa: $('w-pla').value, km: $('w-km').value.replace(/\D/g, ''), moneda: $('w-mon').value, unidad: $('w-uni').value, idioma: IDI, zona: zona, pais: zona })
+      .then(function (r2) { D = r2; guardarLocal('datos', D); pintar(); toast(IDI === 'en' ? 'Ready!' : '¡Listo!'); })
+      .catch(function (e) { b.disabled = false; b.textContent = t('empezar'); $('w-err').textContent = e.message; $('w-err').classList.remove('oculto'); });
+  };
+}
+
+/* ---------- navegación ---------- */
+var ICON = {
+  inicio: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+  hist: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
+  mant: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+  ajus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'
+};
+function pintarNav() {
+  var n = $('nav'); n.classList.remove('oculto');
+  n.innerHTML = ['inicio', 'hist', 'mant', 'ajus'].map(function (v) { return '<button class="' + (VISTA === v ? 'on' : '') + '" onclick="ir(\'' + v + '\')" aria-label="' + t(v) + '">' + ICON[v] + '<span>' + t(v) + '</span></button>'; }).join('');
+}
+function ir(v) { VISTA = v; pintar(); window.scrollTo(0, 0); }
+
+function pintar() {
+  if (!D) return;
+  pintarNav();
+  $('app').innerHTML = VISTA === 'inicio' ? vInicio() : VISTA === 'hist' ? vHistorial() : VISTA === 'mant' ? vMant() : vAjustes();
+  despues();
+}
+
+/* ---------- Inicio ---------- */
+function deEsteMes(ms) { var d = new Date(ms), h = new Date(); return d.getMonth() === h.getMonth() && d.getFullYear() === h.getFullYear(); }
+function vInicio() {
+  var v = D.vehiculo, total = D.kmActual;
+  var mes = D.viajes.filter(function (x) { return x.estado === 'OK' && deEsteMes(x.fecha); });
+  var kmMes = mes.reduce(function (a, x) { return a + (x.recorrido || 0); }, 0);
+  var gasMes = D.gasolina.filter(function (g) { return g.estado === 'CONFIRMADO' && deEsteMes(g.fecha); }).reduce(function (a, g) { return a + g.monto; }, 0);
+  var aceite = D.mantenimiento.filter(function (m) { return /aceite|oil/i.test(m.nombre); })[0] || D.mantenimiento[0];
+  var pct = aceite ? Math.max(0, Math.min(1, 1 - aceite.faltan / aceite.cada)) : 0;
+  var porConf = D.gasolina.filter(function (g) { return g.estado === 'POR_CONFIRMAR'; });
+  var faltan = D.viajes.filter(function (x) { return x.estado === 'FALTA_KM'; });
+  var ult = D.viajes.filter(function (x) { return x.estado === 'OK'; }).slice(-1)[0];
+  var modo = aplicarTema();
+  var h = '';
+  h += '<div class="fila" style="justify-content:space-between;margin-bottom:14px"><div style="min-width:0"><div class="sub">' + saludo() + ', ' + esc(D.config.nombre) + '</div><div style="font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(v.nombre) + (v.placa ? ' <span class="sub" style="font-weight:600">· ' + esc(v.placa) + '</span>' : '') + '</div></div>' +
+    '<div class="seg"><button class="' + (modo === 'auto' ? 'on' : '') + '" onclick="tema(\'auto\')">Auto</button><button class="' + (modo === 'dia' ? 'on' : '') + '" onclick="tema(\'dia\')" aria-label="Día">☀</button><button class="' + (modo === 'noche' ? 'on' : '') + '" onclick="tema(\'noche\')" aria-label="Noche">☾</button></div></div>';
+  porConf.forEach(function (g) {
+    h += '<div class="card" style="margin-bottom:12px;border-color:var(--acc)"><div style="font-weight:700">⛽ ' + t('confirmarGas') + '</div><div class="sub" style="margin:4px 0 10px">' + dinero(g.monto) + ' · ' + esc(g.grifo) + ' · ' + fechaCorta(g.fecha) + '</div>' +
+      '<div class="fila"><button class="btn prim" style="flex:1;height:44px" onclick="confGas(\'' + g.id + '\',true)">' + t('si') + '</button><button class="btn" style="flex:1;height:44px" onclick="confGas(\'' + g.id + '\',false)">' + t('no') + '</button></div></div>';
+  });
+  faltan.forEach(function (x) {
+    h += '<div class="card" style="margin-bottom:12px;border-color:var(--warn)"><div class="aviso" style="margin-bottom:10px">' + t('faltaKm') + '</div><div class="fila"><input id="fk-' + x.id + '" inputmode="numeric" placeholder="' + km(D.kmActual) + '"><button class="btn prim" style="height:48px" onclick="kmManual(\'' + x.id + '\')">' + t('guardar') + '</button></div></div>';
+  });
+  PEND.forEach(function () { h += '<div class="card fila" style="margin-bottom:12px"><span class="gira"></span><span style="font-weight:600">' + t('leyendo') + '</span><span class="sub">' + (IDI === 'en' ? 'you can keep using the app' : 'puedes seguir usando la app') + '</span></div>'; });
+  var largo = 377, lleno = (pct * largo).toFixed(0);
+  h += '<div class="card" style="display:flex;flex-direction:column;align-items:center;margin-bottom:12px;border-radius:30px">' +
+    '<svg width="290" height="160" viewBox="0 0 290 160" role="img" aria-label="' + km(total) + ' ' + u() + '"><defs><linearGradient id="gk" x1="0" x2="1"><stop offset="0" stop-color="#19E3C8"/><stop offset="1" stop-color="#7B5CFF"/></linearGradient></defs>' +
+    '<path d="M25 150 A120 120 0 0 1 265 150" fill="none" stroke="var(--track)" stroke-width="16" stroke-linecap="round"/>' +
+    '<path d="M25 150 A120 120 0 0 1 265 150" fill="none" stroke="url(#gk)" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + lleno + ' 377"/>' +
+    '<text x="145" y="112" text-anchor="middle" fill="var(--tx)" font-family="Space Grotesk" font-size="46" font-weight="700">' + km(total) + '</text>' +
+    '<text x="145" y="138" text-anchor="middle" fill="var(--sub)" font-size="13">' + u() + ' ' + t('total') + '</text></svg>' +
+    (aceite ? '<div class="aviso" style="' + (aceite.faltan <= 0 ? 'color:var(--bad)' : '') + '">' + (aceite.faltan <= 0 ? esc(aceite.nombre) + ': ' + t('vencido') : t('aceite') + ' ' + km(aceite.faltan) + ' ' + u() + ' · ' + t('alLlegar') + ' ' + km(aceite.ultimo + aceite.cada)) + '</div>' : '') + '</div>';
+  h += '<div class="gr3" style="margin-bottom:12px">' +
+    '<div class="card" style="padding:14px 12px"><div class="sub" style="font-size:11.5px">' + t('mes') + '</div><div class="num" style="font-size:21px">' + km(kmMes) + ' <span class="sub" style="font-size:12px">' + u() + '</span></div></div>' +
+    '<div class="card" style="padding:14px 12px"><div class="sub" style="font-size:11.5px">' + t('gas') + '</div><div class="num" style="font-size:19px">' + dinero(gasMes) + '</div></div>' +
+    '<div class="card" style="padding:14px 12px"><div class="sub" style="font-size:11.5px">' + t('viajes') + '</div><div class="num" style="font-size:21px">' + mes.length + '</div></div></div>';
+  h += '<button class="btn prim grande" style="width:100%;margin-bottom:10px" onclick="$(\'fotoKm\').click()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#070A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + t('foto') + '</button>';
+  h += '<div class="fila" style="margin-bottom:12px"><button class="btn" style="flex:1" onclick="abrirGas()">⛽ ' + t('anotarGas') + '</button><button class="btn" style="flex:1" onclick="abrirKmManual()">✎ ' + t('manual') + '</button></div>';
+  h += ult ? '<div class="lista"><div><div class="ic" style="background:rgba(46,240,210,.14);color:var(--acc)">KM</div><div style="flex:1"><div style="font-weight:600">' + t('ultimo') + ' · +' + km(ult.recorrido) + ' ' + u() + '</div><div class="sub">' + fechaCorta(ult.fecha) + (ult.motivo ? ' · ' + esc(ult.motivo) : '') + '</div></div></div></div>' : '<p class="sub" style="text-align:center">' + t('sinViajes') + '</p>';
+  return h;
+}
+
+function tema(m) { guardarLocal('tema', m); srv('cambiarConfig', 'tema', m).catch(function () {}); pintar(); }
+
+/* ---------- Foto del tablero en segundo plano ---------- */
+function achicar(file, max) {
+  return new Promise(function (ok, mal) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var w = img.width, h = img.height, s = Math.min(1, (max || 1400) / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = mal; img.src = url;
+  });
+}
+
+$('fotoKm').onchange = function () {
+  var f = this.files && this.files[0]; this.value = '';
+  if (!f) return;
+  var marca = Date.now(); PEND.push(marca);
+  if (VISTA === 'inicio') pintar();
+  toast(t('leyendo'));
+  pedirPermisoAviso();
+  achicar(f, 1400).then(function (b64) {
+    return srv('registrarConFoto', b64, 'image/jpeg', MOTIVO, '');
+  }).then(function (r) {
+    PEND = PEND.filter(function (x) { return x !== marca; });
+    D = r.datos; guardarLocal('datos', D);
+    if (r.estado === 'OK') { toast('✅ ' + t('guardado') + ' · +' + km(r.recorrido) + ' ' + u()); avisoSistema(t('guardado'), '+' + km(r.recorrido) + ' ' + u()); }
+    else { toast('⚠ ' + t('faltaKm'), 5000); avisoSistema('Control de Kilometraje', t('faltaKm')); }
+    pintar();
+  }).catch(function (e) {
+    PEND = PEND.filter(function (x) { return x !== marca; });
+    toast('⚠ ' + (e && e.message ? e.message : 'Error'), 5000); pintar();
+  });
+};
+
+function kmManual(id) {
+  var v = ($('fk-' + id) || {}).value || '';
+  v = v.replace(/\D/g, ''); if (!v) return;
+  srv('guardarKmManual', id, v, '').then(function (r) { D = r; guardarLocal('datos', D); toast('✅ ' + t('guardado')); pintar(); }).catch(function (e) { toast(e.message); });
+}
+
+function abrirKmManual() {
+  modal('<h3 style="margin-bottom:12px">' + t('manual') + '</h3><label for="m-km">' + (IDI === 'en' ? 'Odometer reading' : 'Kilometraje del tablero') + '</label><input id="m-km" inputmode="numeric" placeholder="' + km(D.kmActual) + '">' +
+    '<div class="fila" style="margin-top:14px"><button class="btn" style="flex:1" onclick="cerrar()">' + t('cancelar') + '</button><button class="btn prim" style="flex:1" id="m-ok">' + t('guardar') + '</button></div>');
+  $('m-ok').onclick = function () { var v = $('m-km').value.replace(/\D/g, ''); if (!v) return; cerrar(); srv('guardarKmManual', '', v, '').then(function (r) { D = r; guardarLocal('datos', D); toast('✅ ' + t('guardado')); pintar(); }).catch(function (e) { toast(e.message); }); };
+}
+
+/* ---------- Gasolina: correo, foto o a mano ---------- */
+function confGas(id, si) { srv('confirmarGasolina', id, si).then(function (r) { D = r; guardarLocal('datos', D); pintar(); }); }
+function abrirGas() {
+  modal('<h3 style="margin-bottom:6px">⛽ ' + t('anotarGas') + '</h3><p class="sub" style="margin:0 0 14px">' + (IDI === 'en' ? 'Bank alerts in your Gmail are added automatically.' : 'Los avisos del banco en tu Gmail se agregan solos.') + '</p>' +
+    '<button class="btn prim" style="width:100%;margin-bottom:12px" id="g-foto">📷 ' + (IDI === 'en' ? 'Photo of receipt or pump' : 'Foto de la boleta o del surtidor') + '</button>' +
+    '<div class="col"><div class="fila"><div style="flex:1"><label for="g-monto">' + (IDI === 'en' ? 'Amount' : 'Monto') + '</label><input id="g-monto" inputmode="decimal" placeholder="0.00"></div><div style="flex:1"><label for="g-gal">' + (IDI === 'en' ? 'Gallons (optional)' : 'Galones (opcional)') + '</label><input id="g-gal" inputmode="decimal"></div></div>' +
+    '<div><label for="g-grifo">' + (IDI === 'en' ? 'Station (optional)' : 'Grifo (opcional)') + '</label><input id="g-grifo" placeholder="Primax, Repsol…"></div></div>' +
+    '<div class="fila" style="margin-top:14px"><button class="btn" style="flex:1" onclick="cerrar()">' + t('cancelar') + '</button><button class="btn prim" style="flex:1" id="g-ok">' + t('guardar') + '</button></div>' +
+    '<button class="chip" style="width:100%;margin-top:12px" id="g-correo">↻ ' + (IDI === 'en' ? 'Check my Gmail now' : 'Revisar mi Gmail ahora') + '</button>');
+  $('g-foto').onclick = function () { cerrar(); $('fotoGas').click(); };
+  $('g-ok').onclick = function () {
+    var m = $('g-monto').value.replace(',', '.'); if (!(Number(m) > 0)) return;
+    var gal = $('g-gal').value.replace(',', '.'), grifo = $('g-grifo').value;
+    cerrar(); srv('guardarGasolina', { monto: m, galones: gal, grifo: grifo, origen: 'MANUAL' }).then(function (r) { D = r; guardarLocal('datos', D); toast('✅ ' + dinero(Number(m))); pintar(); }).catch(function (e) { toast(e.message); });
+  };
+  $('g-correo').onclick = function () { cerrar(); toast(IDI === 'en' ? 'Checking Gmail…' : 'Revisando tu Gmail…'); srv('revisarCorreoAhora').then(function (r) { D = r; guardarLocal('datos', D); pintar(); toast(IDI === 'en' ? 'Done' : 'Listo'); }).catch(function (e) { toast(e.message); }); };
+}
+$('fotoGas').onchange = function () {
+  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+  toast(t('leyendo'));
+  achicar(f, 1600).then(function (b64) { return srv('gasolinaConFoto', b64, 'image/jpeg'); }).then(function (r) {
+    D = r.datos; guardarLocal('datos', D); pintar();
+    if (r.ok) toast('✅ ' + dinero(r.monto) + (r.galones ? ' · ' + r.galones + ' gal' : ''));
+    else { toast('⚠ ' + (IDI === 'en' ? 'Could not read it. Type the amount.' : 'No pude leerla. Escribe el monto.'), 5000); abrirGas(); }
+  }).catch(function (e) { toast(e.message, 5000); });
+};
+
+/* ---------- Mantenimiento ---------- */
+function vMant() {
+  var h = '<div style="margin-bottom:14px"><div class="sub">' + esc(D.vehiculo.nombre) + ' · ' + km(D.kmActual) + ' ' + u() + '</div><h2 style="font-size:24px">' + t('mant') + '</h2></div>';
+  D.mantenimiento.forEach(function (m) {
+    var p = Math.max(0, Math.min(1, 1 - m.faltan / m.cada)), L = 150.8, col = m.faltan <= 0 ? 'var(--bad)' : p > .8 ? 'var(--warn)' : 'var(--acc)';
+    h += '<div class="card fila" style="margin-bottom:10px;gap:14px"><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="30" cy="30" r="24" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (p * L).toFixed(1) + ' ' + L + '" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" fill="var(--tx)" font-family="Space Grotesk" font-size="13" font-weight="700">' + Math.round(p * 100) + '%</text></svg>' +
+      '<div style="flex:1;min-width:0"><div style="font-weight:700">' + esc(m.nombre) + '</div><div class="sub">' + (IDI === 'en' ? 'Every ' : 'Cada ') + km(m.cada) + ' ' + u() + '</div><div style="font-size:13px;font-weight:600;color:' + col + '">' + (m.faltan <= 0 ? t('vencido') : t('faltan') + ' ' + km(m.faltan) + ' ' + u()) + '</div></div>' +
+      '<button class="chip" onclick="hecho(\'' + m.id + '\')">' + t('hecho') + '</button></div>';
+  });
+  h += '<button class="btn" style="width:100%;border-style:dashed" onclick="nuevoMant()">' + t('agregar') + '</button>';
+  return h;
+}
+function hecho(id) { srv('marcarMantenimiento', id, D.kmActual).then(function (r) { D = r; guardarLocal('datos', D); toast('✅'); pintar(); }); }
+function nuevoMant() {
+  modal('<h3 style="margin-bottom:12px">' + t('agregar') + '</h3><div class="col"><div><label for="n-nom">' + (IDI === 'en' ? 'What' : 'Qué') + '</label><input id="n-nom" placeholder="' + (IDI === 'en' ? 'e.g. Spark plug' : 'Ej.: Bujía') + '"></div><div><label for="n-cada">' + (IDI === 'en' ? 'Every how many ' : 'Cada cuántos ') + u() + '</label><input id="n-cada" inputmode="numeric" placeholder="3000"></div></div>' +
+    '<div class="fila" style="margin-top:14px"><button class="btn" style="flex:1" onclick="cerrar()">' + t('cancelar') + '</button><button class="btn prim" style="flex:1" id="n-ok">' + t('guardar') + '</button></div>');
+  $('n-ok').onclick = function () { var n = $('n-nom').value.trim(), c = $('n-cada').value.replace(/\D/g, ''); if (!n || !c) return; cerrar(); srv('agregarMantenimiento', n, c, D.kmActual).then(function (r) { D = r; guardarLocal('datos', D); pintar(); }); };
+}
+
+/* ---------- Historial ---------- */
+var FILTRO = 'todo', MES = 0;
+function vHistorial() {
+  var ref = new Date(); ref.setDate(1); ref.setMonth(ref.getMonth() + MES);
+  var enMes = function (ms) { var d = new Date(ms); return d.getMonth() === ref.getMonth() && d.getFullYear() === ref.getFullYear(); };
+  var items = [];
+  if (FILTRO !== 'gas') D.viajes.filter(function (x) { return enMes(x.fecha); }).forEach(function (x) { items.push({ f: x.fecha, i: 'KM', bg: 'rgba(46,240,210,.14)', c: 'var(--acc)', t: (IDI === 'en' ? 'Trip' : 'Viaje') + (x.motivo ? ' · ' + x.motivo : ''), v: x.estado === 'OK' ? '+' + km(x.recorrido) + ' ' + u() : '—', id: x.id, k: 'v' }); });
+  if (FILTRO !== 'viajes') D.gasolina.filter(function (g) { return enMes(g.fecha) && g.estado !== 'DESCARTADO'; }).forEach(function (g) { items.push({ f: g.fecha, i: '⛽', bg: 'rgba(255,176,102,.16)', c: '#FFB066', t: (g.grifo || t('gas')) + (g.origen === 'GMAIL' ? ' · Gmail' : ''), v: dinero(g.monto) }); });
+  items.sort(function (a, b) { return b.f - a.f; });
+  var sem = [0, 0, 0, 0, 0];
+  D.viajes.forEach(function (x) { if (enMes(x.fecha) && x.estado === 'OK') sem[Math.min(4, Math.floor((new Date(x.fecha).getDate() - 1) / 7))] += x.recorrido; });
+  var mx = Math.max.apply(null, sem.concat([1]));
+  var nombreMes = ref.toLocaleDateString(IDI === 'en' ? 'en-US' : 'es-PE', { month: 'long', year: 'numeric' });
+  var h = '<div class="fila" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:24px">' + t('hist') + '</h2><div class="fila" style="gap:4px"><button class="chip" onclick="MES--;pintar()" aria-label="Anterior">‹</button><span style="font-size:13px;font-weight:600;text-transform:capitalize">' + nombreMes + '</span><button class="chip" onclick="if(MES<0){MES++;pintar()}" aria-label="Siguiente">›</button></div></div>';
+  h += '<div class="card" style="margin-bottom:12px"><div class="sub" style="margin-bottom:8px">' + (IDI === 'en' ? 'Per week' : 'Por semana') + '</div><div class="fila" style="align-items:flex-end;height:80px">' + sem.map(function (s, i) { return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;border-radius:8px;background:linear-gradient(180deg,#19E3C8,#7B5CFF);height:' + Math.max(4, s / mx * 64) + 'px"></div><span class="sub" style="font-size:10.5px">' + (i + 1) + '</span></div>'; }).join('') + '</div></div>';
+  h += '<div class="fila" style="margin-bottom:12px;flex-wrap:wrap">' + [['todo', IDI === 'en' ? 'All' : 'Todo'], ['viajes', t('viajes')], ['gas', t('gas')]].map(function (f) { return '<button class="chip ' + (FILTRO === f[0] ? 'on' : '') + '" onclick="FILTRO=\'' + f[0] + '\';pintar()">' + f[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="lista">' + (items.length ? items.map(function (x) { return '<div><div class="ic" style="background:' + x.bg + ';color:' + x.c + '">' + x.i + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.t) + '</div><div class="sub">' + fechaCorta(x.f) + '</div></div><div class="num" style="color:' + x.c + '">' + x.v + '</div>' + (x.k === 'v' ? '<button class="chip" style="height:32px;padding:0 10px" onclick="borrarV(\'' + x.id + '\')" aria-label="Borrar">×</button>' : '') + '</div>'; }).join('') : '<p class="sub" style="text-align:center">—</p>') + '</div>';
+  return h;
+}
+function borrarV(id) { if (!confirm(IDI === 'en' ? 'Delete this trip?' : '¿Borrar este viaje?')) return; srv('borrarViaje', id).then(function (r) { D = r; guardarLocal('datos', D); pintar(); }); }
+
+/* ---------- Ajustes ---------- */
+function vAjustes() {
+  var c = D.config, v = D.vehiculo;
+  return '<h2 style="font-size:24px;margin-bottom:14px">' + t('ajus') + '</h2><div class="card col">' +
+    '<div><label for="a-nom">' + (IDI === 'en' ? 'Your name' : 'Tu nombre') + '</label><input id="a-nom" value="' + esc(c.nombre) + '"></div>' +
+    '<div><label for="a-veh">' + (IDI === 'en' ? 'Vehicle' : 'Vehículo') + '</label><input id="a-veh" value="' + esc(v.nombre) + '"></div>' +
+    '<div><label for="a-pla">' + (IDI === 'en' ? 'Plate' : 'Placa') + '</label><input id="a-pla" value="' + esc(v.placa) + '"></div>' +
+    '<div class="fila"><div style="flex:1"><label for="a-idi">' + (IDI === 'en' ? 'Language' : 'Idioma') + '</label><select id="a-idi"><option value="es"' + (IDI === 'es' ? ' selected' : '') + '>Español</option><option value="en"' + (IDI === 'en' ? ' selected' : '') + '>English</option></select></div>' +
+    '<div style="flex:1"><label for="a-uni">' + (IDI === 'en' ? 'Unit' : 'Unidad') + '</label><select id="a-uni"><option value="km"' + (u() === 'km' ? ' selected' : '') + '>km</option><option value="mi"' + (u() === 'mi' ? ' selected' : '') + '>mi</option></select></div></div>' +
+    '<label class="fila" style="font-size:14px;color:var(--tx)"><input type="checkbox" id="a-av" style="width:22px;height:22px"' + (c.avisosCorreo ? ' checked' : '') + '> ' + (IDI === 'en' ? 'Email me when fuel is detected' : 'Avisarme por correo cuando detecte gasolina') + '</label>' +
+    '<button class="btn prim" id="a-ok">' + t('guardar') + '</button></div>' +
+    '<a class="btn" style="margin-top:12px;text-decoration:none" href="' + esc(D.hoja) + '" target="_blank">📄 ' + (IDI === 'en' ? 'Open my Google Sheet' : 'Ver mi hoja de Google') + '</a>' +
+    '<p class="sub" style="text-align:center;margin-top:16px">Control de Kilometraje v' + esc(D.version) + '</p>';
+}
+
+function despues() {
+  var b = $('a-ok');
+  if (b) b.onclick = function () {
+    b.disabled = true;
+    var idi = $('a-idi').value;
+    Promise.all([
+      srv('cambiarConfig', 'nombre', $('a-nom').value.trim() || D.config.nombre),
+      srv('cambiarConfig', 'idioma', idi),
+      srv('cambiarConfig', 'unidad', $('a-uni').value),
+      srv('cambiarConfig', 'avisosCorreo', $('a-av').checked ? 'SI' : 'NO')
+    ]).then(function () { return srv('editarVehiculo', $('a-veh').value, $('a-pla').value); })
+      .then(function (r) { D = r; IDI = idi; guardarLocal('datos', D); toast('✅'); pintar(); })
+      .catch(function (e) { b.disabled = false; toast(e.message); });
+  };
+}
+
+/* ---------- utilidades de pantalla ---------- */
+function modal(html) { cerrar(); var m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div class="hoja">' + html + '</div>'; m.onclick = function (e) { if (e.target === m) cerrar(); }; document.body.appendChild(m); }
+function cerrar() { var m = $('modal'); if (m) m.remove(); }
+function pedirPermisoAviso() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
+function avisoSistema(titulo, cuerpo) { try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(titulo, { body: cuerpo }); } catch (e) {} }
+
+arrancar();
+</script>
+</body>
+</html>
