@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#07061A;color:#F2F0FF;font-family:Sora,system-ui,sans-serif;display:flex;justify-content:center;padding:28px 16px;overflow-x:hidden}
+.luz{position:fixed;border-radius:50%;pointer-events:none;filter:blur(120px)}
+.c{position:relative;width:100%;max-width:460px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:24px;backdrop-filter:blur(18px)}
+.emp{font-size:12px;letter-spacing:2px;color:#B9B3E0;font-weight:700}h1{font-size:24px;margin:6px 0 14px}
+.est{display:inline-block;padding:10px 16px;border-radius:14px;font-weight:800;font-size:15px;margin-bottom:16px}
+.VIGENTE{background:rgba(46,230,166,.15);color:#2EE6A6}.POR{background:rgba(255,138,91,.15);color:#FF8A5B}.VENCIDO{background:rgba(255,111,184,.15);color:#FF6FB8}.SIN{background:rgba(255,255,255,.1);color:#B9B3E0}
+.f{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}.f span{color:#B9B3E0}.f b{text-align:right}
+a.w{display:block;text-align:center;margin-top:18px;padding:14px;border-radius:24px;background:linear-gradient(90deg,#7C5CFF,#3BC9FF);color:#07061A;font-weight:800;text-decoration:none;box-shadow:0 0 30px rgba(140,110,255,.55)}
+</style>
+</head>
+<body>
+<div class="luz" style="width:420px;height:420px;background:#6D3BFF;opacity:.5;top:-160px;left:-140px"></div>
+<div class="luz" style="width:380px;height:380px;background:#00C2FF;opacity:.3;bottom:-140px;right:-140px"></div>
+<div class="c" id="c"></div>
+<script>
+/* Ficha pública del equipo — diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 */
+var F = <?!= ficha ?>;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var h='<div class="emp">'+esc((F.empresa||'').toUpperCase())+'</div>';
+if(F.error){ h+='<h1>'+esc(F.error)+'</h1>'; }
+else {
+  var txt={VIGENTE:'✔ Vigente','POR VENCER':'⚠ Por vencer',VENCIDO:'✖ Vencido','SIN FECHA':'Sin fecha de revisión'}[F.estado];
+  var dias=F.dias==null?'':F.dias<0?' · venció hace '+(-F.dias)+' días':' · faltan '+F.dias+' días';
+  h+='<h1>'+esc(F.titulo)+'</h1><div class="est '+(F.estado==='POR VENCER'?'POR':F.estado==='SIN FECHA'?'SIN':F.estado)+'">'+txt+esc(dias)+'</div>'+F.campos.map(function(x){ return '<div class="f"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'; }).join('');
+}
+var tel=String(F.telefono||'').replace(/[^\d]/g,'');
+if(tel) h+='<a class="w" target="_blank" rel="noopener" href="https://wa.me/'+(tel.length===9?'51'+tel:tel)+'?text='+encodeURIComponent('Hola, consulto por el equipo '+(F.codigo||''))+'">Escribir por WhatsApp</a>';
+document.getElementById('c').innerHTML=h;
+</script>
+</body>
+</html>

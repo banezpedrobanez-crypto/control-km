@@ -1,0 +1,15 @@
+const {hoja,crear}=require('./mock'); const A=require('assert'); const F=['comun/Detector.gs','rentabilidad/Rentabilidad.gs'];
+const d=(y,m,dd)=>new Date(y,m-1,dd);
+const ven=[['REPORTE SUNAT'],['Fecha de Emisión','Serie','Denominación','Importe Total','Estado'],[d(2026,12,1),'F1','Minera','1180','ACEPTADO'],[d(2026,12,3),'F2','Hotel','2.360,00',''],[d(2026,12,4),'F3','X','9999','ANULADO'],[d(2026,11,10),'F0','Minera',1180,'']];
+const gas=[['FECHA','CONCEPTO','DESCRIPCIÓN','MONTO'],[d(2026,12,1),'Alquiler','Local',800],[d(2026,12,2),'Compras','Polvo PQS',900],[d(2026,12,2),'Movilidad','Taxi',15],[d(2026,12,5),'Otros','Gaseosa',4],[d(2026,11,1),'Alquiler','Local',800]];
+const c=crear([hoja('VENTAS SUNAT',ven),hoja('COSTOS',gas)],'Rentabilidad GEXSA 2026',F);
+const det=c.detectarRe(); A.equal(det.ventas.hoja,'VENTAS SUNAT'); A.equal(det.gastos.hoja,'COSTOS'); A.ok(det.ventas.map.estado!==undefined); A.equal(det.empresa,'GEXSA');
+c.guardarRe({empresa:'GEXSA',ventas:det.ventas,gastos:det.gastos,conIgv:'si',moneda:'S/',meta:'5000'});
+const r=c.datosRe('2026-12-12T12:00:00'); const a=r.actual;
+A.equal(Math.round(a.ventas),3000,'quita IGV y anuladas'); A.equal(a.fijo,800); A.equal(a.variable,900); A.equal(a.hormiga,19); A.equal(Math.round(a.utilidad),1281);
+A.equal(Math.round(a.equilibrio),Math.round(800/(1-919/3000))); A.equal(r.nHormiga,2); A.ok(r.consejos.length>=1); console.log(r.consejos);
+A.equal(Math.round(r.anterior.utilidad),200);
+c.registrarGasto({monto:'50',tipo:'hormiga',categoria:'=x',detalle:'cafe'}); A.equal(c.datosRe('2026-12-12T12:00:00').actual.hormiga,69);
+A.equal(c.clasificar_('', 'Sueldo Juan', 1500),'fijo'); A.equal(c.clasificar_('', 'taxi', 12),'hormiga'); A.equal(c.clasificar_('VARIABLE','x',5),'variable');
+const c2=crear([hoja('Hoja 1',[])],'Libro',F); A.ok(!c2.detectarRe().ventas); A.equal(c2.crearPlantillaRe().gastos.hoja,'GASTOS');
+console.log('TODO OK');

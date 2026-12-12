@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'); const {hoja,crear}=require('./mock'); const {pagina,abrir}=require('./ui-util'); const fs=require('fs');
+const g=crear([hoja('Hoja 1',[])],'Flota Transportes Sur',['comun/Detector.gs','flota/Flota.gs']);
+(async()=>{ const b=await chromium.launch(), errores=[];
+  const p=await abrir(b,g,1280,860,errores); await p.setContent(pagina('flota/PanelFlota.html',{vista:'panel'})); await p.waitForTimeout(1200);
+  await p.screenshot({path:'/tmp/f0.png'}); await p.click('text=Crear pestañas'); await p.waitForTimeout(800);
+  await p.fill('#cx-pin','1234'); await p.click('#cg-ok'); await p.waitForTimeout(1000);
+  for(let i=0;i<10;i++) g.registrarRecorrido({placa:i%2?'ABC-123':'XYZ-789',conductor:['Juan','Luis','Ana'][i%3],kmIni:1000*i,kmFin:1000*i+80+i*12,galones:3+i%3,soles:60+i*5,destino:'Cliente '+i});
+  await p.setContent(pagina('flota/PanelFlota.html',{vista:'panel'})); await p.waitForTimeout(1200); await p.click('text=Holográfico'); await p.waitForTimeout(300);
+  await p.screenshot({path:'/tmp/f1.png',fullPage:true}); await p.click('text=+ Anotar recorrido'); await p.screenshot({path:'/tmp/f2.png'});
+  const tpl=fs.readFileSync(__dirname+'/../flota/Conductor.html','utf8').replace('<?!= info ?>',JSON.stringify({empresa:'Transportes Sur',listo:true,placas:['ABC-123','XYZ-789']}));
+  const m=await b.newPage({viewport:{width:390,height:800}}); m.on('pageerror',e=>errores.push(e.message)); await m.setContent(tpl); await m.waitForTimeout(600); await m.screenshot({path:'/tmp/f3.png'});
+  console.log('errores JS:',errores); await b.close(); })();

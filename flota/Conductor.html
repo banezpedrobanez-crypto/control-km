@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#07061A;color:#F2F0FF;font-family:Sora,system-ui,sans-serif;display:flex;justify-content:center;padding:24px 16px;overflow-x:hidden}
+.luz{position:fixed;border-radius:50%;pointer-events:none;filter:blur(120px)}
+.c{position:relative;width:100%;max-width:440px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:22px;backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:12px}
+.emp{font-size:12px;letter-spacing:2px;color:#B9B3E0;font-weight:700}h1{font-size:22px;margin:0}
+label{font-size:12px;color:#B9B3E0;display:block;margin-bottom:4px}
+input,select{width:100%;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F2F0FF;font:inherit;font-size:16px;padding:0 14px;outline:none}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{height:54px;border:0;border-radius:27px;background:linear-gradient(90deg,#7C5CFF,#3BC9FF);color:#07061A;font:inherit;font-weight:800;font-size:16px;box-shadow:0 0 30px rgba(140,110,255,.55);cursor:pointer}
+.m{border-radius:14px;padding:12px;font-size:14px;font-weight:700;display:none}.m.e{display:block;background:rgba(255,111,184,.12);color:#FFD0E8}.m.o{display:block;background:rgba(46,230,166,.12);color:#2EE6A6}
+</style>
+</head>
+<body>
+<div class="luz" style="width:420px;height:420px;background:#6D3BFF;opacity:.5;top:-160px;left:-140px"></div>
+<div class="luz" style="width:380px;height:380px;background:#00C2FF;opacity:.3;bottom:-140px;right:-140px"></div>
+<div class="c" id="c"></div>
+<script>
+/* Formulario del conductor — diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 */
+var I = <?!= info ?>;
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } }
+var c=document.getElementById('c');
+if(!I.listo){ c.innerHTML='<div class="emp">'+esc((I.empresa||'').toUpperCase())+'</div><h1>Este enlace aún no está activo</h1><div style="color:#B9B3E0;font-size:14px">Pide a tu encargado que active el PIN.</div>'; }
+else {
+  c.innerHTML='<div class="emp">'+esc((I.empresa||'').toUpperCase())+'</div><h1>Anotar mi recorrido</h1>'+
+   '<div><label for="n">Tu nombre</label><input id="n" autocomplete="name" value="'+esc(ls('flNom'))+'"></div>'+
+   '<div><label for="p">Placa</label><select id="p">'+I.placas.map(function(x){return '<option'+(x===ls('flPla')?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></div>'+
+   '<div class="g"><div><label for="i">Km al salir</label><input id="i" type="number" inputmode="numeric"></div><div><label for="f">Km al llegar</label><input id="f" type="number" inputmode="numeric"></div></div>'+
+   '<div class="g"><div><label for="ga">Galones (si cargaste)</label><input id="ga" type="number" step="0.1" inputmode="decimal"></div><div><label for="s">Monto pagado</label><input id="s" type="number" step="0.1" inputmode="decimal"></div></div>'+
+   '<div><label for="d">Destino o motivo</label><input id="d"></div>'+
+   '<div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div>'+
+   '<div class="m" id="m"></div><button id="b">Guardar recorrido</button>';
+  if(!I.placas.length){ document.getElementById('p').outerHTML='<input id="p" placeholder="ABC-123">'; }
+  document.getElementById('b').onclick=function(){ var b=this, m=document.getElementById('m'), v=function(id){return document.getElementById(id).value;};
+    var r={conductor:v('n'),placa:v('p'),kmIni:v('i'),kmFin:v('f'),galones:v('ga'),soles:v('s'),destino:v('d'),pin:v('pin')};
+    b.disabled=true; b.textContent='Guardando…'; m.className='m';
+    google.script.run.withSuccessHandler(function(){ ls('flNom',r.conductor); ls('flPla',r.placa); m.className='m o'; m.textContent='✔ Guardado. ¡Buen viaje!'; ['i','f','ga','s','d'].forEach(function(id){document.getElementById(id).value='';}); b.disabled=false; b.textContent='Guardar recorrido'; })
+      .withFailureHandler(function(e){ m.className='m e'; m.textContent=e.message; b.disabled=false; b.textContent='Guardar recorrido'; }).registrarConductor(r); };
+}
+</script>
+</body>
+</html>

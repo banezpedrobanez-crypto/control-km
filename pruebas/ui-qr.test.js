@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'); const {hoja,crear}=require('./mock'); const {pagina,abrir}=require('./ui-util'); const fs=require('fs');
+const filas=[['N° SERIE','DESCRIPCIÓN','AGENTE','UBICACIÓN','CLIENTE','FECHA DE RECARGA']];
+for(let i=1;i<=24;i++) filas.push(['EXT-'+String(i).padStart(3,'0'),'Extintor '+[4,6,9][i%3]+' kg',['PQS','CO2','Agua'][i%3],['Cocina','Sala','Patio','Oficina'][i%4],'Hotel Sol',i%7===0?'':new Date(2025,10+(i%14),i)]);
+const g=crear([hoja('EXT',filas)],'QR Extintores',['comun/Detector.gs','qr/QrEquipos.gs']);
+(async()=>{ const b=await chromium.launch(), errores=[];
+  const p=await abrir(b,g,1280,860,errores); await p.setContent(pagina('qr/PanelQr.html',{vista:'panel'})); await p.waitForTimeout(1500);
+  await p.fill('#cx-urlFicha','https://script.google.com/macros/s/AKfyTEST/exec'); await p.click('#cg-ok'); await p.waitForTimeout(1000);
+  await p.screenshot({path:'/tmp/q1.png'}); await p.click('text=Holográfico'); await p.click('tbody tr:nth-child(2) .chip'); await p.waitForTimeout(500); await p.screenshot({path:'/tmp/q2.png'});
+  await p.click('#rev'); await p.waitForTimeout(600); await p.click('text=Imprimir etiquetas'); await p.waitForTimeout(500); await p.screenshot({path:'/tmp/q3.png'});
+  const tpl=fs.readFileSync(__dirname+'/../qr/Ficha.html','utf8').replace('<?!= ficha ?>',JSON.stringify(g.fichaPublica('EXT-002')).replace(/</g,'\\u003c'));
+  const m=await b.newPage({viewport:{width:390,height:760}}); m.on('pageerror',e=>errores.push(e.message)); await m.setContent(tpl); await m.waitForTimeout(800); await m.screenshot({path:'/tmp/q4.png'});
+  console.log('errores JS:',errores); await b.close(); })();

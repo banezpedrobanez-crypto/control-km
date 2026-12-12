@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<?!= incluir('QrLib') ?>
+<?!= incluir('Comun') ?>
+<style>
+.est.VIGENTE{background:rgba(34,197,94,.15);color:var(--green)}.est.POR{background:rgba(245,158,11,.15);color:var(--orange)}.est.VENCIDO{background:rgba(239,68,68,.15);color:var(--red)}.est.SIN{background:var(--chip);color:var(--sub)}
+#hoja-etq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.etq{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;padding:10px;display:flex;gap:10px;align-items:center;font-family:Inter,sans-serif;break-inside:avoid}
+.etq svg{width:96px;height:96px;flex:none}.etq b{font-size:15px}.etq small{font-size:11px;color:#444}
+@media print{ #app>*:not(#zona-imp){display:none!important} #zona-imp{display:block!important} .luz,#toast{display:none!important} body{background:#fff} }
+@media (max-width:820px){#hoja-etq{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="luz" style="width:560px;height:560px;background:#6D3BFF;filter:blur(130px);opacity:.5;top:-180px;left:-120px"></div>
+<div class="luz" style="width:480px;height:480px;background:#00C2FF;filter:blur(130px);opacity:.32;top:320px;right:-160px"></div>
+<div class="luz" style="width:440px;height:440px;background:#FF3DAE;filter:blur(140px);opacity:.28;bottom:-180px;left:30%"></div>
+<div id="app"><div style="min-height:60vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px"><span class="gira"></span><span class="sub">Revisando tus equipos…</span></div></div>
+<div id="toast"></div>
+<script>
+/* QR de equipos — diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 */
+var VISTA = <?= JSON.stringify(vista) ?>, D=null, FILTRO='', BUSCA='', SEL={};
+var NOMBRES={codigo:'Código',equipo:'Equipo',tipo:'Tipo',ubicacion:'Ubicación',cliente:'Cliente / responsable',revision:'Última revisión',vence:'Próxima revisión',estado:'Estado en hoja',obs:'Observaciones'};
+var DEF={ titulo:'Configura tus QR de equipos', grupos:[{clave:'equipos',titulo:'PESTAÑA DE TUS EQUIPOS',
+  campos:{codigo:'Código *',equipo:'Equipo / descripción',tipo:'Tipo',ubicacion:'Ubicación',cliente:'Cliente / responsable',revision:'Última revisión',vence:'Próximo vencimiento',estado:'Estado',obs:'Observaciones'},
+  adivinar:{codigo:/codig|serie|^id$|^n|item/,equipo:/equipo|descrip|nombre|activo|articulo/,tipo:/tipo|clase|categ|agente|modelo/,ubicacion:/ubica|area|lugar|sede|zona/,cliente:/client|empresa|respons|encarg/,revision:/revision|mantenim|recarga/,vence:/vence|vencim|proxim|vigen/,estado:/estado|condic/,obs:/observ|nota|coment/}}],
+  extras:[{id:'mesesVigencia',label:'Cada cuántos meses se revisa un equipo',valor:12,tipo:'number',ayuda:'Si no tienes columna de vencimiento, lo calculo con la última revisión.'},
+          {id:'avisoDias',label:'Avisar cuántos días antes de vencer',valor:30,tipo:'number'},
+          {id:'telefono',label:'Teléfono o WhatsApp que verá quien escanee (opcional)',valor:'',tipo:'tel'},
+          {id:'urlFicha',label:'Enlace de la ficha (lo pongo solo; pégalo si el QR no abre)',valor:'',tipo:'url',ayuda:'Es el enlace de “Implementar → Aplicación web” que termina en /exec.'}]};
+function cargar(){ srv('datosQr').then(function(r){ D=r; if(r.sinConfig||VISTA==='config'){ VISTA='panel'; abrirConfig(r.deteccion); } else { if(!leerLS('temaPB')) tema(r.tema); pintar(); } }).catch(function(e){ $('app').innerHTML='<div class="err">No se pudo abrir: '+esc(e.message)+'</div>'; }); }
+function abrirConfig(det){ if(!det){ srv('detectarQr').then(abrirConfig); return; }
+  if(!det.equipos && det.hojas.length<=1){ $('app').innerHTML='<div style="max-width:560px;margin:60px auto" class="card col"><h2 style="margin:0">Aún no tienes lista de equipos</h2><div class="sub">Creo una pestaña EQUIPOS con 3 ejemplos. Luego la llenas con los tuyos.</div><button class="btn prim" onclick="plantilla()">Crear pestaña EQUIPOS</button><button class="btn" onclick="abrirConfig(D&&D.deteccion||null)">Ya tengo una, elegirla</button></div>'; D={deteccion:det}; return; }
+  pintarConfigGenerica(DEF, det, function(c){ return srv('guardarQr',c).then(function(r){ D=r; pintar(); toast('¡Listo! QR configurado'); }); }); }
+function plantilla(){ srv('crearPlantillaQr').then(function(det){ pintarConfigGenerica(DEF, det, function(c){ return srv('guardarQr',c).then(function(r){ D=r; pintar(); }); }); }).catch(function(e){ toast(e.message); }); }
+function cambiaTema(t){ tema(t); srv('guardarTemaQr',t).catch(function(){}); pintar(); }
+function f(ms){ return ms?new Date(ms).toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'}):'—'; }
+function clase(e){ return e==='POR VENCER'?'POR':e==='SIN FECHA'?'SIN':e; }
+function lista(){ var b=BUSCA.toLowerCase(); return D.equipos.filter(function(e){ return (!FILTRO||e.estado===FILTRO) && (!b||(e.codigo+' '+e.equipo+' '+e.tipo+' '+e.ubicacion+' '+e.cliente).toLowerCase().indexOf(b)>=0); }); }
+function pintar(){
+  var k=D.cuenta, tot=D.equipos.length;
+  var h=cabecera(D.empresa,'QR de equipos','Actualizado: '+D.actualizado+' · '+tot+' equipos','<button class="btn prim" onclick="etiquetas()">Imprimir etiquetas</button>');
+  if(!D.urlFicha) h+='<div class="err" style="margin-bottom:14px">Falta publicar la ficha: en Apps Script ve a Implementar → Nueva implementación → Aplicación web, y pega el enlace en ⚙ Configurar.</div>';
+  h+='<div class="kpis" style="margin-bottom:14px">'+[['VIGENTE','Vigentes','var(--green)'],['POR VENCER','Por vencer (≤ '+D.avisoDias+' días)','var(--orange)'],['VENCIDO','Vencidos','var(--red)'],['SIN FECHA','Sin fecha','var(--sub)']].map(function(x){ return '<div class="card" style="border-bottom:3px solid '+x[2]+';cursor:pointer'+(FILTRO===x[0]?';outline:2px solid '+x[2]:'')+'" onclick="filtrar(\''+x[0]+'\')"><div style="font-size:32px;font-weight:800;color:'+x[2]+'">'+k[x[0]]+'</div><div style="font-size:13.5px;font-weight:700">'+x[1]+'</div><div class="sub">'+(tot?Math.round(k[x[0]]/tot*100):0)+'% del total</div></div>'; }).join('')+'</div>';
+  h+='<div class="card"><div class="fila" style="flex-wrap:wrap;margin-bottom:10px"><input id="busca" placeholder="Buscar código, equipo, ubicación…" style="flex:1;min-width:200px" value="'+esc(BUSCA)+'"><button class="chip" onclick="marcarTodos()">MARCAR TODOS</button><button class="chip" onclick="publicos()">QUÉ VE EL CLIENTE</button>'+(FILTRO?'<button class="chip" onclick="filtrar(\'\')">QUITAR FILTRO</button>':'')+'</div><div style="overflow:auto;max-height:520px"><table><thead><tr><th></th><th>Código</th><th>Equipo</th><th class="ocm">Ubicación</th><th class="ocm">Responsable</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div><div id="zona-imp" style="display:none"></div>';
+  $('app').innerHTML=h; tabla();
+  $('busca').oninput=function(){ BUSCA=this.value; tabla(); };
+}
+function tabla(){ $('tb').innerHTML=lista().map(function(e){ return '<tr><td><input type="checkbox" style="width:18px;height:18px" '+(SEL[e.codigo]?'checked':'')+' onchange="SEL[\''+esc(e.codigo).replace(/'/g,"\\'")+'\']=this.checked"></td><td><b>'+esc(e.codigo)+'</b></td><td>'+esc(e.equipo||e.tipo)+'</td><td class="ocm">'+esc(e.ubicacion)+'</td><td class="ocm">'+esc(e.cliente)+'</td><td>'+f(e.vence)+'</td><td><span class="est '+clase(e.estado)+'">'+e.estado+'</span></td><td><button class="chip" onclick="verEquipo(\''+esc(e.codigo).replace(/'/g,"\\'")+'\')">VER</button></td></tr>'; }).join('')||'<tr><td colspan="8" class="sub" style="text-align:center;padding:24px">No hay equipos con ese filtro.</td></tr>'; }
+function filtrar(x){ FILTRO=FILTRO===x?'':x; pintar(); }
+function marcarTodos(){ var l=lista(), todos=l.every(function(e){return SEL[e.codigo];}); l.forEach(function(e){ SEL[e.codigo]=!todos; }); tabla(); }
+function urlDe(cod){ return D.urlFicha?D.urlFicha+'?id='+encodeURIComponent(cod):''; }
+function svgQR(txt){ if(!window.qrcode) return '<div style="width:96px;height:96px;display:flex;align-items:center;justify-content:center;border:1px solid #ccc;font-size:10px;text-align:center">QR no cargó</div>'; var q=qrcode(0,'M'); q.addData(txt); q.make(); return q.createSvgTag({cellSize:3,margin:2,scalable:true}); }
+function verEquipo(cod){ var e=D.equipos.filter(function(x){return x.codigo===cod;})[0]; var u=urlDe(cod);
+  modal('<div class="fila" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="background:#fff;border-radius:10px;padding:8px;width:150px;height:150px">'+(u?svgQR(u):'<div class="sub" style="color:#333">Publica la ficha para ver el QR</div>')+'</div><div class="col" style="gap:6px;flex:1;min-width:200px"><h3 style="margin:0">'+esc(e.equipo||e.codigo)+'</h3><span class="est '+clase(e.estado)+'" style="align-self:flex-start">'+e.estado+'</span>'+
+    [['Código',e.codigo],['Tipo',e.tipo],['Ubicación',e.ubicacion],['Responsable',e.cliente],['Última revisión',f(e.revision)],['Próxima revisión',f(e.vence)],['Observaciones',e.obs]].filter(function(x){return x[1]&&x[1]!=='—';}).map(function(x){ return '<div style="font-size:13px"><span class="sub">'+x[0]+':</span> '+esc(x[1])+'</div>'; }).join('')+'</div></div>'+
+    '<div class="g2" style="margin-top:16px"><button class="btn" onclick="cerrar()">Cerrar</button><button class="btn prim" id="rev">Revisado hoy</button></div>'+(u?'<button class="btn" style="width:100%;margin-top:10px" onclick="window.open(\''+u+'\',\'_blank\')">Abrir ficha como la ve el cliente</button>':''));
+  $('rev').onclick=function(){ var b=this; b.disabled=true; b.textContent='Guardando…'; srv('registrarRevision',cod).then(function(r){ D=r; cerrar(); pintar(); toast('Revisión guardada'); }).catch(function(er){ b.disabled=false; b.textContent='Revisado hoy'; toast(er.message); }); }; }
+function publicos(){ var p=D.publicos;
+  modal('<h3 style="margin:0 0 6px">¿Qué ve quien escanea el QR?</h3><div class="sub" style="margin-bottom:12px">Marca solo lo que puede ver cualquier persona. Lo demás queda privado.</div><div class="col" style="gap:10px">'+D.tiene.concat(D.tiene.indexOf('vence')<0?['vence']:[]).map(function(k){ return '<label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" class="pub" value="'+k+'" style="width:20px;height:20px" '+(p.indexOf(k)>=0?'checked':'')+(k==='codigo'?' disabled':'')+'>'+NOMBRES[k]+'</label>'; }).join('')+'</div><div class="g2" style="margin-top:16px"><button class="btn" onclick="cerrar()">Cancelar</button><button class="btn prim" id="gp">Guardar</button></div>');
+  $('gp').onclick=function(){ var l=[].slice.call(document.querySelectorAll('.pub:checked')).map(function(x){return x.value;}); srv('guardarPublicos',l).then(function(r){ D.publicos=r; cerrar(); toast('Guardado'); }); }; }
+function etiquetas(){ var l=D.equipos.filter(function(e){return SEL[e.codigo];}); if(!l.length) l=lista();
+  if(!D.urlFicha){ toast('Primero publica la ficha (mira el aviso rojo)'); return; }
+  $('zona-imp').innerHTML='<div id="hoja-etq">'+l.map(function(e){ return '<div class="etq">'+svgQR(urlDe(e.codigo))+'<div><b>'+esc(e.codigo)+'</b><br><span style="font-size:12.5px">'+esc(e.equipo||e.tipo)+'</span><br><small>'+esc(D.empresa)+' · Escanéame</small></div></div>'; }).join('')+'</div>';
+  modal('<h3 style="margin:0 0 6px">'+l.length+' etiqueta'+(l.length>1?'s':'')+' listas</h3><div class="sub" style="margin-bottom:12px">Se imprimen 3 por fila. En la ventana de impresión elige “Guardar como PDF” si quieres el archivo.</div><div style="max-height:50vh;overflow:auto;background:#fff;padding:10px;border-radius:8px">'+$('zona-imp').innerHTML+'</div><div class="g2" style="margin-top:14px"><button class="btn" onclick="cerrar()">Cerrar</button><button class="btn prim" onclick="cerrar();window.print()">Imprimir</button></div>'); }
+cargar();
+</script>
+</body>
+</html>

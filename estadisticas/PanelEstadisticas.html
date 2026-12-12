@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<?!= incluir('Comun') ?>
+</head>
+<body>
+<div class="luz" style="width:560px;height:560px;background:#6D3BFF;filter:blur(130px);opacity:.5;top:-180px;left:-120px"></div>
+<div class="luz" style="width:480px;height:480px;background:#00C2FF;filter:blur(130px);opacity:.32;top:320px;right:-160px"></div>
+<div class="luz" style="width:440px;height:440px;background:#FF3DAE;filter:blur(140px);opacity:.28;bottom:-180px;left:30%"></div>
+<div id="app"><div style="min-height:60vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px"><span class="gira"></span><span class="sub">Contando tus atenciones…</span></div></div>
+<div id="toast"></div>
+<script>
+/* Estadísticas para cualquier empresa — diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 */
+var VISTA = <?= JSON.stringify(vista) ?>, D = null, VER = '';
+var DEF = { titulo:'Configura tus estadísticas', grupos:[{ clave:'registros', titulo:'DONDE ANOTAS TUS VENTAS O ATENCIONES',
+  campos:{ fecha:'Fecha *', cliente:'Cliente *', ruc:'RUC / DNI', cantidad:'Cantidad', monto:'Monto / total', servicio:'Servicio o producto', codigo:'N° de comprobante' },
+  adivinar:{ fecha:/fecha/, cliente:/client|razon social|empresa/, ruc:/ruc|dni|documento/, cantidad:/cantidad|cant|unidad|equipo|extintor/, monto:/total|monto|importe|venta/, servicio:/servic|tipo|producto|concepto|descrip/, codigo:/codig|comprob|numero|certific|factura|boleta/ } }],
+  extras:[ { id:'mesesSinVolver', label:'¿Después de cuántos meses sin volver lo cuento como cliente perdido?', valor:12, tipo:'number' },
+           { id:'corporativos', label:'Clientes grandes / corporativos (opcional)', valor:'', tipo:'area', ayuda:'Escribe una parte del nombre, uno por línea. Si lo dejas vacío, cuento como empresa a los RUC que empiezan con 20.' } ] };
+
+function cargar(){ srv('datosEst').then(function(r){ D=r; if(r.sinConfig||VISTA==='config'){ VISTA='panel'; abrirConfig(r.deteccion); } else { if(!leerLS('temaPB')) tema(r.tema); pintar(); } }).catch(function(e){ $('app').innerHTML='<div class="err">No se pudo abrir: '+esc(e.message)+'</div>'; }); }
+function abrirConfig(det){ if(!det){ srv('detectarEst').then(abrirConfig); return; } pintarConfigGenerica(DEF, det, function(c){ return srv('guardarEst', c).then(function(r){ D=r; pintar(); toast('¡Listo! Estadísticas configuradas'); }); }); }
+function cambiaTema(t){ tema(t); srv('guardarTemaEst',t).catch(function(){}); pintar(); }
+function flecha(a,b){ if(!b) return ''; var p=Math.round((a-b)/b*100); return '<span style="font-size:11px;font-weight:800;color:'+(p>=0?'var(--green)':'var(--red)')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'% vs mes anterior</span>'; }
+function fechaCorta(ms){ return new Date(ms).toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'}); }
+
+function pintar(){
+  var a=D.actual, b=D.anterior, P=pal();
+  var h=cabecera(D.empresa,'Estadísticas','Actualizado: '+D.actualizado+' · '+fmt(D.totalRegistros,0)+' registros · '+fmt(D.totalClientes,0)+' clientes', '<button class="btn" onclick="copiarLlamar()">Copiar lista para llamar</button>');
+  if(!D.totalRegistros) h+='<div class="err" style="margin-bottom:14px">Todavía no hay registros con fecha y cliente en tu hoja.</div>';
+  if(D.llamar.length) h+='<div class="okb" style="margin-bottom:14px">📞 '+D.llamar.length+' cliente'+(D.llamar.length>1?'s':'')+' vinieron por última vez hace '+D.mesesSinVolver+' meses. Es buen momento para llamarlos. <button class="chip" onclick="ver(\'llamar\')" style="margin-left:8px">VER</button></div>';
+  var k=[[fmt(a.atenciones,0),'Atenciones este mes',flecha(a.atenciones,b.atenciones),'var(--blue)'],
+         [fmt(a.nClientes,0),'Clientes atendidos',flecha(a.nClientes,b.nClientes),'var(--green)'],
+         [fmt(a.nuevos,0),'Clientes nuevos',a.vuelven+' volvieron','var(--violet)'],
+         D.tieneMonto?[fmt(a.monto),'Vendido este mes',flecha(a.monto,b.monto),'var(--orange)']:[fmt(D.nPerdidos,0),'Clientes perdidos','más de '+D.mesesSinVolver+' meses sin volver','var(--red)']];
+  h+='<div class="kpis" style="margin-bottom:14px">'+k.map(function(x){ return '<div class="card" style="border-bottom:3px solid '+x[3]+';display:flex;flex-direction:column;gap:4px"><div style="font-size:32px;font-weight:800;color:'+x[3]+'">'+x[0]+'</div><div style="font-size:13.5px;font-weight:700">'+x[1]+'</div><div class="sub">'+x[2]+'</div></div>'; }).join('')+'</div>';
+  var serie=D.meses.map(function(m){ return D.tieneMonto?m.monto:m.atenciones; });
+  h+='<div class="card" style="margin-bottom:14px"><div class="fila" style="justify-content:space-between"><span class="tit">'+(D.tieneMonto?'VENTAS':'ATENCIONES')+' DE LOS ÚLTIMOS 12 MESES</span><button class="chip noimp" onclick="copiarMeses()">COPIAR TABLA</button></div>'+lineaSVG(serie, D.meses.map(function(m){return nombreMes(m.mes);}), P[0], 190)+'</div>';
+  h+='<div class="g3" style="margin-bottom:14px">'+
+    '<div class="card col" style="gap:12px"><div class="tit">CLIENTES QUE MÁS '+(D.criterio==='monto'?'COMPRAN':'VIENEN')+' (12 MESES)</div>'+(D.top.length?barrasH(D.top.slice(0,7).map(function(t){return [t.nombre, D.criterio==='monto'?t.monto:D.criterio==='cant'?t.cant:t.atenciones];})):'<div class="sub">Sin datos</div>')+'</div>'+
+    '<div class="card col" style="gap:12px"><div class="tit">NUEVOS VS LOS QUE VUELVEN</div>'+D.meses.slice(-6).map(function(m){ var t=m.nuevos+m.vuelven||1; return '<div class="col" style="gap:5px"><div class="fila" style="justify-content:space-between;font-size:12.5px"><span>'+nombreMes(m.mes)+'</span><span><b style="color:var(--violet)">'+m.nuevos+'</b> nuevos · <b style="color:var(--green)">'+m.vuelven+'</b> vuelven</span></div><div class="barra" style="display:flex;overflow:hidden"><div style="background:var(--violet);width:'+(m.nuevos/t*100)+'%;border-radius:0"></div><div style="background:var(--green);width:'+(m.vuelven/t*100)+'%;border-radius:0"></div></div></div>'; }).join('')+'</div>'+
+    '<div class="card col" style="gap:12px"><div class="tit">'+(D.tieneServicio?'LO QUE MÁS SE PIDE':'TIPO DE CLIENTE')+'</div>'+(D.tieneServicio&&D.servicios.length?barrasH(D.servicios):'')+
+      '<div class="fila" style="gap:20px;'+(D.tieneServicio?'border-top:1px solid var(--bd);padding-top:10px':'')+'"><div><div style="font-size:22px;font-weight:800;color:var(--blue)">'+D.tipo.corporativos+'</div><div class="sub">EMPRESAS GRANDES</div></div><div><div style="font-size:22px;font-weight:800;color:var(--orange)">'+D.tipo.pequenos+'</div><div class="sub">PEQUEÑOS</div></div></div></div></div>';
+  h+='<div class="g2" style="margin-bottom:14px">'+
+    '<div class="card fila" style="justify-content:space-between"><span class="tit">PARA LLAMAR ESTE MES · '+D.llamar.length+'</span><button class="chip" onclick="ver(\'llamar\')">VER</button></div>'+
+    '<div class="card fila" style="justify-content:space-between"><span class="tit">CLIENTES PERDIDOS · '+D.nPerdidos+'</span><button class="chip" onclick="ver(\'perdidos\')">VER</button></div></div>';
+  if(VER) h+='<div class="card" id="lista"></div>';
+  $('app').innerHTML=h;
+  if(VER) pintarLista();
+}
+function ver(q){ VER=(VER===q?'':q); pintar(); if(VER) $('lista').scrollIntoView({behavior:'smooth'}); }
+function pintarLista(){
+  var L=VER==='llamar'?D.llamar:D.perdidos, tit=VER==='llamar'?'PARA LLAMAR ESTE MES':'CLIENTES PERDIDOS';
+  $('lista').innerHTML='<div class="fila" style="justify-content:space-between;margin-bottom:10px"><span class="tit">'+tit+' · '+L.length+'</span><div class="fila" style="gap:8px"><button class="chip" onclick="copiarLista()">COPIAR</button><button class="chip" onclick="ver(VER)">CERRAR</button></div></div>'+
+    '<div style="overflow:auto;max-height:420px"><table><thead><tr><th>Cliente</th><th class="ocm">RUC/DNI</th><th>Última vez</th><th class="n">Meses que vino</th>'+(D.tieneMonto?'<th class="n ocm">Total</th>':'')+'</tr></thead><tbody>'+
+    L.map(function(x){ return '<tr><td>'+esc(x.nombre)+(x.corporativo?' <span class="est OK">EMPRESA</span>':'')+'</td><td class="ocm">'+esc(x.ruc)+'</td><td>'+fechaCorta(x.ultima)+'</td><td class="n">'+x.visitas+'</td>'+(D.tieneMonto?'<td class="n ocm">'+fmt(x.monto)+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>';
+}
+function tsvClientes(L){ return 'CLIENTE\tRUC/DNI\tÚLTIMA VEZ\tMESES QUE VINO'+(D.tieneMonto?'\tTOTAL':'')+'\n'+L.map(function(x){ return x.nombre+'\t'+x.ruc+'\t'+fechaCorta(x.ultima)+'\t'+x.visitas+(D.tieneMonto?'\t'+x.monto:''); }).join('\n'); }
+function copiarLista(){ copiarTexto(VER==='llamar'?'Clientes para llamar':'Clientes perdidos', tsvClientes(VER==='llamar'?D.llamar:D.perdidos)); }
+function copiarLlamar(){ copiarTexto('Clientes para llamar este mes', tsvClientes(D.llamar)); }
+function copiarMeses(){ copiarTexto('Resumen por mes','MES\tATENCIONES\tCLIENTES\tNUEVOS\tVOLVIERON'+(D.tieneCantidad?'\tCANTIDAD':'')+(D.tieneMonto?'\tMONTO':'')+'\n'+D.meses.map(function(m){ return nombreMes(m.mes)+'\t'+m.atenciones+'\t'+m.nClientes+'\t'+m.nuevos+'\t'+m.vuelven+(D.tieneCantidad?'\t'+m.cant:'')+(D.tieneMonto?'\t'+m.monto:''); }).join('\n')); }
+cargar();
+</script>
+</body>
+</html>

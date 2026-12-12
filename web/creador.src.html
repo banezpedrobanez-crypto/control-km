@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<title>Creador de página web para empresas</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07061A;color:#F2F0FF;font-family:Sora,system-ui,sans-serif}
+.luz{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none}
+.app{position:relative;display:grid;grid-template-columns:430px 1fr;height:100vh}
+.form{overflow:auto;padding:22px;border-right:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+h1{font-size:20px;margin:0 0 4px}.s{color:#B9B3E0;font-size:12.5px;margin-bottom:16px}
+label{display:block;font-size:12px;color:#B9B3E0;margin:12px 0 4px}
+input,textarea,select{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F2F0FF;font:inherit;font-size:14px;padding:11px 12px;outline:none}
+textarea{min-height:70px;resize:vertical}fieldset{border:1px solid rgba(255,255,255,.14);border-radius:16px;margin:16px 0 0;padding:6px 14px 14px}legend{font-size:11px;letter-spacing:2px;font-weight:800;color:#3BC9FF;padding:0 6px}
+.btn{width:100%;height:50px;border:0;border-radius:25px;background:linear-gradient(90deg,#7C5CFF,#3BC9FF);color:#07061A;font:inherit;font-weight:800;font-size:15px;margin-top:12px;cursor:pointer;box-shadow:0 0 26px rgba(140,110,255,.5)}
+.btn2{background:rgba(255,255,255,.08);color:#F2F0FF;box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+iframe{width:100%;height:100%;border:0;background:#000}.prev{position:relative}
+.tabs{position:absolute;bottom:14px;left:14px;z-index:2;display:flex;gap:6px}.tabs button{border:0;border-radius:14px;padding:7px 12px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.ayuda{font-size:12.5px;color:#B9B3E0;line-height:1.6;margin-top:14px}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.prev{height:80vh}}
+</style>
+</head>
+<body>
+<div class="luz" style="width:520px;height:520px;background:#6D3BFF;opacity:.4;top:-200px;left:-160px"></div>
+<div class="app">
+<div class="form" id="f">
+  <h1>Creador de página web</h1><div class="s">Llena los datos y descarga tu página lista para Cloudflare Pages (gratis). Nada se envía a internet: todo pasa en tu navegador.</div>
+  <fieldset><legend>EMPRESA</legend>
+  <label for="empresa">Nombre</label><input id="empresa" value="Mi Empresa SAC">
+  <label for="lema">Qué haces (corto, sirve para Google)</label><input id="lema" value="Mantenimiento de extintores">
+  <label for="titular">Frase grande (pon *asteriscos* en lo que quieres resaltar)</label><input id="titular" value="Protegemos tu negocio *todo el año*">
+  <label for="descripcion">Descripción (2 líneas; aparece en Google)</label><textarea id="descripcion">Venta, recarga y mantenimiento de extintores con certificado. Atendemos a empresas y negocios en todo Lima.</textarea>
+  <label for="ciudad">Ciudad</label><input id="ciudad" value="Lima">
+  <label for="ruc">RUC (opcional)</label><input id="ruc">
+  </fieldset>
+  <fieldset><legend>SERVICIOS</legend><div id="servs"></div><button class="btn btn2" type="button" id="mas">+ Agregar servicio</button>
+  <label for="introServicios">Texto de la sección</label><input id="introServicios" value="Todo lo que tu empresa necesita en un solo lugar."></fieldset>
+  <fieldset><legend>NOSOTROS</legend><label for="nosotros">Por qué elegirte</label><textarea id="nosotros">Técnicos certificados, atención rápida y precios claros.</textarea>
+  <label for="ventajas">Ventajas (una por línea)</label><textarea id="ventajas">Certificado en cada servicio
+Recojo y entrega a domicilio
+Respuesta el mismo día</textarea></fieldset>
+  <fieldset><legend>CONTACTO</legend>
+  <label for="whatsapp">WhatsApp (9 dígitos)</label><input id="whatsapp" inputmode="numeric" value="">
+  <label for="correo">Correo de la empresa</label><input id="correo" type="email">
+  <label for="direccion">Dirección</label><input id="direccion">
+  <label for="horario">Horario</label><input id="horario" value="Lunes a sábado, 8 a. m. a 6 p. m.">
+  </fieldset>
+  <fieldset><legend>DISEÑO Y WEB</legend>
+  <label for="tema">Diseño</label><select id="tema"><option value="holo">Holográfico</option><option value="clasico">Clásico oscuro</option></select>
+  <label for="color">Color principal (diseño clásico)</label><input id="color" type="color" value="#22C55E" style="height:46px;padding:4px">
+  <label for="url">Dirección de tu página (cuando la tengas)</label><input id="url" placeholder="https://miempresa.pages.dev">
+  </fieldset>
+  <button class="btn" id="bajar">Descargar index.html</button>
+  <button class="btn btn2" id="bajar2">Descargar robots.txt y sitemap.xml</button>
+  <div class="ayuda"><b>Para publicarla gratis:</b><br>1. Entra a dash.cloudflare.com → Workers y Pages → Crear → Pages → Subir archivos.<br>2. Ponle nombre (será tunombre.pages.dev) y sube index.html, robots.txt y sitemap.xml.<br>3. En Google Search Console agrega tu dirección y envía el sitemap.</div>
+</div>
+<div class="prev"><div class="tabs"><button onclick="ancho('100%')">Compu</button><button onclick="ancho('390px')">Celular</button></div><iframe id="pv" title="Vista previa" sandbox=""></iframe></div>
+</div>
+<script>
+/*PLANTILLA*/
+var SERV=[{t:'Recarga de extintores',d:'Recargamos PQS, CO2 y agua con certificado.'},{t:'Mantenimiento',d:'Revisión completa y prueba hidrostática.'},{t:'Venta de extintores',d:'Equipos nuevos con garantía.'}];
+function $(i){return document.getElementById(i);}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function pintaServ(){ $('servs').innerHTML=SERV.map(function(s,i){ return '<label>Servicio '+(i+1)+'</label><input data-i="'+i+'" data-k="t" value="'+esc(s.t)+'"><input data-i="'+i+'" data-k="d" style="margin-top:6px" placeholder="Descripción" value="'+esc(s.d)+'">'; }).join(''); }
+function datos(){ var d={}; ['empresa','lema','titular','descripcion','ciudad','ruc','introServicios','nosotros','whatsapp','correo','direccion','horario','tema','color','url'].forEach(function(k){ d[k]=$(k).value.trim(); });
+  d.ventajas=$('ventajas').value.split('\n').map(function(x){return x.trim();}).filter(String); d.servicios=SERV; if(d.url && !/^https:\/\//.test(d.url)) d.url='https://'+d.url.replace(/^\w+:\/\//,''); return d; }
+function vista(){ $('pv').srcdoc=armarPagina(datos()); try{ localStorage.setItem('creadorWeb',JSON.stringify(datos())); }catch(e){} }
+function ancho(w){ $('pv').style.width=w; $('pv').style.margin=w==='100%'?'0':'0 auto'; $('pv').style.display='block'; }
+function bajar(nombre,txt,tipo){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:tipo})); a.download=nombre; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000); }
+(function(){ try{ var g=JSON.parse(localStorage.getItem('creadorWeb')||'null'); if(g){ Object.keys(g).forEach(function(k){ if($(k)&&typeof g[k]==='string') $(k).value=g[k]; }); if(g.servicios) SERV=g.servicios; if(g.ventajas) $('ventajas').value=g.ventajas.join('\n'); } }catch(e){} })();
+pintaServ(); vista();
+$('f').addEventListener('input',function(ev){ var t=ev.target; if(t.dataset.i){ SERV[+t.dataset.i][t.dataset.k]=t.value; } clearTimeout(vista.t); vista.t=setTimeout(vista,250); });
+$('mas').onclick=function(){ SERV.push({t:'',d:''}); pintaServ(); };
+$('bajar').onclick=function(){ bajar('index.html',armarPagina(datos()),'text/html'); };
+$('bajar2').onclick=function(){ var u=datos().url; if(!u){ alert('Primero escribe la dirección de tu página (abajo, en Diseño y web).'); return; }
+  bajar('robots.txt','User-agent: *\nAllow: /\nSitemap: '+u.replace(/\/$/,'')+'/sitemap.xml\n','text/plain');
+  setTimeout(function(){ bajar('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+u.replace(/\/$/,'')+'/</loc><lastmod>'+new Date().toISOString().slice(0,10)+'</lastmod></url></urlset>\n','application/xml'); },400); };
+</script>
+</body>
+</html>
