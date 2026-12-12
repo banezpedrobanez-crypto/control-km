@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="author" content="Pedro Bañez Paucar">
+<!-- diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1220;--card:#111A2E;--bd:#1F2A44;--tx:#E6EDF7;--sub:#8A9BB8;--chip:#1F2A44;--track:#1C2740;--blue:#3B82F6;--green:#22C55E;--orange:#F59E0B;--red:#EF4444;--prim:#16A34A;--primTx:#fff;--glow:none;--logo:#DC2626;--r1:8px;--r2:10px;--font:Inter,system-ui,sans-serif;--alertBg:#2A1218;--alertBd:#7F1D1D;--alertTx:#FCA5A5;--seg:#3B82F6;--inp:#0E1626}
+html.holo{--bg:#07061A;--card:rgba(255,255,255,.08);--bd:rgba(255,255,255,.18);--tx:#F2F0FF;--sub:#B9B3E0;--chip:rgba(255,255,255,.12);--track:rgba(255,255,255,.12);--blue:#3BC9FF;--green:#2EE6A6;--orange:#FF8A5B;--red:#FF6FB8;--prim:linear-gradient(90deg,#7C5CFF,#3BC9FF);--primTx:#07061A;--glow:0 0 30px rgba(140,110,255,.55);--logo:linear-gradient(135deg,#7C5CFF,#3BC9FF);--r1:24px;--r2:24px;--font:Sora,system-ui,sans-serif;--alertBg:rgba(255,111,184,.12);--alertBd:rgba(255,111,184,.45);--alertTx:#FFD0E8;--seg:#7C5CFF;--inp:rgba(255,255,255,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);min-height:100%}
+.luz{position:fixed;border-radius:50%;pointer-events:none;z-index:0;display:none}
+html.holo .luz{display:block}
+#app{position:relative;z-index:1;padding:20px 24px 40px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r2);padding:16px 18px}
+html.holo .card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.fila{display:flex;align-items:center;gap:12px}
+.sub{color:var(--sub);font-size:12px}
+.tit{font-size:12px;font-weight:700;letter-spacing:1.5px}
+button{font-family:inherit;cursor:pointer}
+.btn{height:44px;padding:0 16px;border-radius:var(--r1);background:var(--card);border:1px solid var(--bd);color:var(--tx);font-size:13px;font-weight:700}
+.prim{background:var(--prim);border:0;color:var(--primTx);font-weight:800;box-shadow:var(--glow)}
+.chip{height:30px;padding:0 12px;border-radius:8px;background:var(--chip);border:0;color:var(--tx);font-size:11.5px;font-weight:700}
+.seg{display:flex;padding:4px;border-radius:22px;background:var(--card);border:1px solid var(--bd)}
+.seg button{height:36px;padding:0 14px;border-radius:18px;border:0;background:transparent;color:var(--sub);font-size:12.5px;font-weight:700}
+.seg button.on{background:var(--seg);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col{display:flex;flex-direction:column;gap:14px}
+.barra{height:7px;border-radius:4px;background:var(--track)}.barra>div{height:7px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--sub);font-weight:600;font-size:11.5px;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid var(--bd)}
+td{padding:8px 6px;border-bottom:1px solid var(--bd)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.est{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800}
+.est.OK{background:rgba(34,197,94,.15);color:var(--green)}.est.BAJO{background:rgba(245,158,11,.15);color:var(--orange)}.est.SIN{background:rgba(239,68,68,.15);color:var(--red)}
+label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+input,select,textarea{width:100%;height:44px;border-radius:var(--r1);border:1px solid var(--bd);background:var(--inp);color:var(--tx);font:inherit;font-size:15px;padding:0 12px;outline:none}
+textarea{height:200px;padding:10px;font-size:12.5px;font-family:monospace}
+input:focus,select:focus{border-color:var(--blue)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.caja{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r2);padding:20px}
+.err{background:var(--alertBg);border:1px solid var(--alertBd);color:var(--alertTx);border-radius:var(--r1);padding:10px 14px;font-size:13px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--card);border:1px solid var(--bd);padding:10px 16px;border-radius:var(--r1);font-weight:700;font-size:13px;z-index:20;display:none}
+.oculto{display:none!important}
+.gira{display:inline-block;width:28px;height:28px;border:3px solid var(--blue);border-top-color:transparent;border-radius:50%;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+@media (max-width:820px){
+  #app{padding:14px 12px 40px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:1fr}
+  .cab{flex-wrap:wrap}
+  .cab .acciones{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cab .acciones .seg{grid-column:1/3;justify-content:center}
+  .resumen{flex-wrap:wrap;gap:18px!important}
+  .ocm{display:none}
+}
+</style>
+</head>
+<body>
+<div class="luz" style="width:560px;height:560px;background:#6D3BFF;filter:blur(130px);opacity:.5;top:-180px;left:-120px"></div>
+<div class="luz" style="width:480px;height:480px;background:#00C2FF;filter:blur(130px);opacity:.32;top:320px;right:-160px"></div>
+<div class="luz" style="width:440px;height:440px;background:#FF3DAE;filter:blur(140px);opacity:.28;bottom:-180px;left:30%"></div>
+<div id="app"><div style="min-height:60vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px"><span class="gira"></span><span class="sub">Revisando tu hoja…</span></div></div>
+<div id="toast"></div>
+
+<script>
+/* Almacén para cualquier empresa — diseñado y desarrollado por Pedro Bañez Paucar (PB) - 2026 */
+var VISTA = <?= JSON.stringify(vista) ?>, MODO = <?= JSON.stringify(modo) ?>;
+var D = null, LISTA = null, FILTRO = '';
+var CAMPOS_TXT = { producto:'Producto *', cantidad:'Cantidad actual (stock) *', minimo:'Mínimo', categoria:'Categoría', codigo:'Código', unidad:'Unidad', precio:'Precio / costo', ubicacion:'Ubicación' };
+var CAMPOS_MOV_TXT = { fecha:'Fecha *', tipo:'Tipo (entrada/salida)', producto:'Producto *', cantidad:'Cantidad *', motivo:'Motivo', doc:'Cliente / documento', quien:'Quién' };
+
+function srv(fn){ var a=[].slice.call(arguments,1); return new Promise(function(ok,mal){ var r=google.script.run.withSuccessHandler(ok).withFailureHandler(mal); r[fn].apply(r,a); }); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function fmt(n){ return Number(n||0).toLocaleString('es-PE',{maximumFractionDigits:2}); }
+function toast(m){ var e=$('toast'); e.textContent=m; e.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){e.style.display='none';},3000); }
+function leerLS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function tema(t){ document.documentElement.classList.toggle('holo', t==='holo'); try{localStorage.setItem('temaAlmacen',t);}catch(e){} }
+function temaActual(){ return document.documentElement.classList.contains('holo')?'holo':'clasico'; }
+var tt=leerLS('temaAlmacen'); if(tt) tema(tt);
+
+function cargar(){
+  srv('datos').then(function(r){ D=r; if(r.sinConfig || VISTA==='config'){ VISTA='panel'; pintarConfig(r.deteccion||null, r.aviso); } else { if(!leerLS('temaAlmacen')) tema(r.tema); pintar(); } })
+    .catch(function(e){ $('app').innerHTML='<div class="err">No se pudo abrir: '+esc(e.message)+'</div>'; });
+}
+
+/* ================= Configuración ================= */
+var CFGT = null;
+function pintarConfig(det, aviso){
+  if(!det){ srv('detectar').then(function(d){ pintarConfig(d, aviso); }); $('app').innerHTML='<div class="sub">Revisando tu hoja…</div>'; return; }
+  CFGT = { empresa: det.empresa, responsable: det.responsable||'', inventario: det.inventario ? {hoja:det.inventario.hoja, fila:det.inventario.fila, map:det.inventario.map, titulos:det.inventario.titulos} : {hoja:'',fila:1,map:{},titulos:[]},
+           movimientos: det.movimientos ? {hoja:det.movimientos.hoja, fila:det.movimientos.fila, map:det.movimientos.map, titulos:det.movimientos.titulos} : null,
+           crearMovimientos: !det.movimientos, hojas: det.hojas };
+  var h='<div style="max-width:760px;margin:0 auto" class="col">'+
+    '<div><h2 style="margin:0 0 4px">Configura tu almacén</h2><div class="sub">Revisé tu hoja y esto es lo que encontré. Corrige solo si algo no calza.</div></div>'+
+    (aviso?'<div class="err">'+esc(aviso)+'</div>':'')+
+    (det.inventario?'':'<div class="err">No encontré una pestaña con columnas de producto y cantidad. Elígela abajo o crea una nueva. <button class="chip" id="c-plant" style="margin-left:8px">Crear pestaña INVENTARIO</button></div>')+
+    '<div class="card col"><div class="fila" style="gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><label for="c-emp">Nombre de tu empresa</label><input id="c-emp" value="'+esc(CFGT.empresa)+'"></div>'+
+    '<div style="flex:1;min-width:220px"><label for="c-res">Responsable del almacén (opcional)</label><input id="c-res" value="'+esc(CFGT.responsable)+'"></div></div></div>'+
+    '<div class="card col"><div class="tit">TU INVENTARIO</div><div class="fila" style="flex-wrap:wrap"><div style="flex:2;min-width:200px"><label for="c-hi">Pestaña</label><select id="c-hi">'+opcHojas(CFGT.inventario.hoja)+'</select></div>'+
+    '<div style="flex:1;min-width:120px"><label for="c-fi">Fila de títulos</label><input id="c-fi" type="number" min="1" value="'+CFGT.inventario.fila+'"></div></div><div id="c-campos" class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>'+
+    '<div class="card col"><div class="tit">ENTRADAS Y SALIDAS</div><div id="c-mov"></div></div>'+
+    '<div class="err oculto" id="c-err"></div>'+
+    '<button class="btn prim" id="c-ok" style="height:52px">Guardar y abrir el panel</button></div>';
+  $('app').innerHTML=h;
+  pintarCampos(); pintarMov();
+  $('c-hi').onchange=function(){ CFGT.inventario.hoja=this.value; refrescarTitulos('inventario', true); };
+  $('c-fi').onchange=function(){ CFGT.inventario.fila=Number(this.value)||1; refrescarTitulos('inventario', false); };
+  $('c-ok').onclick=guardarCfg;
+  if($('c-plant')) $('c-plant').onclick=function(){ this.disabled=true; srv('crearPlantilla').then(function(d){ pintarConfig(d); toast('Pestaña INVENTARIO creada: reemplaza los ejemplos por tus productos'); }); };
+}
+function opcHojas(sel, vacia){ return (vacia?'<option value="">'+vacia+'</option>':'')+CFGT.hojas.map(function(h){ return '<option'+(h.nombre===sel?' selected':'')+'>'+esc(h.nombre)+'</option>'; }).join(''); }
+function opcCols(titulos, sel){ return '<option value="">— no tengo —</option>'+titulos.map(function(t,i){ return t?'<option value="'+i+'"'+(Number(sel)===i&&sel!==undefined&&sel!==''?' selected':'')+'>'+esc(t)+' (col. '+String.fromCharCode(65+(i%26))+')</option>':''; }).join(''); }
+function pintarCampos(){
+  var inv=CFGT.inventario;
+  $('c-campos').innerHTML=Object.keys(CAMPOS_TXT).map(function(k){ return '<div><label for="cf-'+k+'">'+CAMPOS_TXT[k]+'</label><select id="cf-'+k+'" data-k="'+k+'">'+opcCols(inv.titulos, inv.map[k])+'</select></div>'; }).join('');
+  [].forEach.call(document.querySelectorAll('#c-campos select'),function(s){ s.onchange=function(){ if(this.value==='') delete inv.map[this.dataset.k]; else inv.map[this.dataset.k]=Number(this.value); }; });
+}
+function pintarMov(){
+  var mv=CFGT.movimientos, h='';
+  h+='<div><label for="c-hm">Pestaña donde se anotan</label><select id="c-hm">'+opcHojas(mv?mv.hoja:'', CFGT.crearMovimientos?'Crear una pestaña nueva "MOVIMIENTOS"':'No anotar movimientos')+'</select></div>';
+  if(mv){ h+='<div class="fila" style="margin-top:10px"><div style="width:160px"><label for="c-fm">Fila de títulos</label><input id="c-fm" type="number" min="1" value="'+mv.fila+'"></div></div><div class="g3" id="c-cmov" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))">'+
+    Object.keys(CAMPOS_MOV_TXT).map(function(k){ return '<div><label for="cm-'+k+'">'+CAMPOS_MOV_TXT[k]+'</label><select id="cm-'+k+'" data-k="'+k+'">'+opcCols(mv.titulos, mv.map[k])+'</select></div>'; }).join('')+'</div>'; }
+  else h+='<div class="sub" style="margin-top:8px">'+(CFGT.crearMovimientos?'Se creará la pestaña MOVIMIENTOS para guardar quién saca o mete cada producto y cuándo. No se toca nada más de tu hoja.':'Las entradas y salidas solo cambiarán la cantidad, sin historial.')+'</div>';
+  $('c-mov').innerHTML=h;
+  $('c-hm').onchange=function(){ if(!this.value){ CFGT.movimientos=null; pintarMov(); return; } CFGT.movimientos={hoja:this.value,fila:1,map:{},titulos:[]}; refrescarTitulos('movimientos', true); };
+  if(mv){ $('c-fm').onchange=function(){ mv.fila=Number(this.value)||1; refrescarTitulos('movimientos', false); };
+    [].forEach.call(document.querySelectorAll('#c-cmov select'),function(s){ s.onchange=function(){ if(this.value==='') delete mv.map[this.dataset.k]; else mv.map[this.dataset.k]=Number(this.value); }; }); }
+}
+function refrescarTitulos(cual, reAuto){
+  var o=CFGT[cual];
+  srv('titulosDe', o.hoja, o.fila).then(function(t){ o.titulos=t; if(reAuto) o.map=autoMap(t, cual==='inventario'?CAMPOS_TXT:CAMPOS_MOV_TXT); cual==='inventario'?pintarCampos():pintarMov(); });
+}
+/* adivinanza simple en el navegador cuando el usuario cambia de pestaña */
+var SIN={producto:/produc|descrip|articul|item|material|insumo|nombre/,cantidad:/stock|existen|saldo|cantidad actual|^cant|disponib/,minimo:/min/,categoria:/categ|famil|grupo|tipo|linea/,codigo:/codig|sku|^cod|ref/,unidad:/unidad|^um$|und/,precio:/preci|costo|valor/,ubicacion:/ubicac|estante|zona|anaquel/,fecha:/fecha|^dia/,tipo:/tipo|movim|operac/,motivo:/motivo|razon|concepto/,doc:/client|docum|guia|factur|proveed/,quien:/quien|respons|usuario|trabaj/};
+function autoMap(t, campos){ var m={},us={}; Object.keys(campos).forEach(function(k){ for(var i=0;i<t.length;i++){ var x=String(t[i]).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); if(x&&!us[i]&&SIN[k]&&SIN[k].test(x)){ m[k]=i; us[i]=1; break; } } }); return m; }
+function guardarCfg(){
+  CFGT.empresa=$('c-emp').value; CFGT.responsable=$('c-res').value;
+  var e=$('c-err'); e.classList.add('oculto');
+  var c={ empresa:CFGT.empresa, responsable:CFGT.responsable, tema:temaActual(),
+    inventario:{hoja:CFGT.inventario.hoja, fila:CFGT.inventario.fila, map:CFGT.inventario.map},
+    movimientos: CFGT.movimientos ? {hoja:CFGT.movimientos.hoja, fila:CFGT.movimientos.fila, map:CFGT.movimientos.map} : null,
+    crearMovimientos: !CFGT.movimientos && $('c-hm').value==='' && CFGT.crearMovimientos };
+  if(c.movimientos && (c.movimientos.map.fecha===undefined||c.movimientos.map.producto===undefined||c.movimientos.map.cantidad===undefined)){ e.textContent='En movimientos faltan: fecha, producto o cantidad.'; e.classList.remove('oculto'); return; }
+  var b=$('c-ok'); b.disabled=true; b.textContent='Guardando…';
+  srv('guardarConfiguracion', c).then(function(r){ D=r; pintar(); toast('¡Listo! Tu almacén quedó configurado'); })
+    .catch(function(er){ b.disabled=false; b.textContent='Guardar y abrir el panel'; e.textContent=er.message; e.classList.remove('oculto'); });
+}
+
+/* ================= Panel ================= */
+function cuenta(){ var p=D.productos, s={tot:p.length,uni:0,bajo:0,sin:0,ok:0,cats:{},catU:{}}; p.forEach(function(x){ s.uni+=Math.max(0,x.cant); if(x.estado==='SIN')s.sin++; else if(x.estado==='BAJO')s.bajo++; else s.ok++; s.cats[x.cat]=(s.cats[x.cat]||0)+1; s.catU[x.cat]=(s.catU[x.cat]||0)+Math.max(0,x.cant); }); return s; }
+function pal(){ return temaActual()==='holo'?['#3BC9FF','#2EE6A6','#FF8A5B','#A78BFA','#7C5CFF','#FF6FB8','#5EEAD4','#4A4380']:['#3B82F6','#22C55E','#F59E0B','#A855F7','#8B5CF6','#EC4899','#06B6D4','#334155']; }
+function pintar(){
+  var s=cuenta(), P=pal(), holo=temaActual()==='holo';
+  var cats=Object.keys(s.cats).sort(function(a,b){return s.cats[b]-s.cats[a];});
+  var top=cats.slice(0,7).map(function(c){return [c,s.cats[c]];}); if(cats.length>7){ var r=cats.slice(7).reduce(function(a,c){return a+s.cats[c];},0); top.push([(cats.length-7)+' categorías más', r]); }
+  var L=2*Math.PI*50, acc=0;
+  var arcs=top.map(function(x,i){ var len=s.tot?x[1]/s.tot*L:0; var a='<circle cx="65" cy="65" r="50" fill="none" stroke="'+P[i]+'" stroke-width="18" stroke-dasharray="'+len.toFixed(1)+' '+L.toFixed(1)+'" stroke-dashoffset="'+(-acc).toFixed(1)+'" transform="rotate(-90 65 65)"/>'; acc+=len; return a; }).join('');
+  var catsU=Object.keys(s.catU).sort(function(a,b){return s.catU[b]-s.catU[a];}).slice(0,5), maxU=catsU.length?s.catU[catsU[0]]:1;
+  var pct=function(n){ return s.tot?Math.round(n/s.tot*100):0; };
+  var h='';
+  h+='<div class="fila cab" style="margin-bottom:14px"><div style="width:44px;height:44px;border-radius:var(--r2);background:var(--logo);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;flex:none">'+esc((D.empresa||'E').charAt(0).toUpperCase())+'</div>'+
+    '<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">'+esc(D.empresa)+' · Panel de Almacén</div><div class="sub">Actualizado: '+esc(D.actualizado)+' · '+s.tot+' productos'+(D.responsable?' · Responsable: '+esc(D.responsable):'')+'</div></div>'+
+    '<div class="acciones fila" style="gap:10px"><div class="seg" role="group" aria-label="Diseño"><button class="'+(holo?'':'on')+'" onclick="cambiaTema(\'clasico\')">Clásico</button><button class="'+(holo?'on':'')+'" onclick="cambiaTema(\'holo\')">Holográfico</button></div>'+
+    '<button class="btn" onclick="copiarExcel()">Copiar para Excel</button><button class="btn prim" onclick="abrirMov()">+ Registrar movimiento</button>'+
+    '<button class="btn" onclick="pintarConfig()" aria-label="Configurar" title="Configurar">⚙</button></div></div>';
+  if(s.sin) h+='<div class="err" style="margin-bottom:14px">Hay '+s.sin+' producto'+(s.sin>1?'s':'')+' SIN STOCK. Revisa la lista de abajo.</div>';
+  h+='<div class="kpis" style="margin-bottom:14px">'+[
+    [fmt(s.tot),'Productos en catálogo',cats.length+' categorías','','var(--blue)','todos'],
+    [fmt(s.uni),'Unidades en stock','suma de todas las cantidades','','var(--green)','todos'],
+    [s.bajo,'Stock bajo',D.tieneMinimo?'en el mínimo o por debajo':'agrega una columna MÍNIMO',pct(s.bajo)+'%','var(--orange)','BAJO'],
+    [s.sin,'Sin stock','cantidad en cero',s.sin?'URGENTE':'','var(--red)','SIN']
+  ].map(function(k){ return '<div class="card" style="border-bottom:3px solid '+k[4]+';display:flex;flex-direction:column;gap:4px"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div style="font-size:34px;font-weight:800;color:'+k[4]+'">'+k[0]+'</div><div style="font-size:11px;font-weight:700;color:'+k[4]+'">'+k[3]+'</div></div><div style="font-size:13.5px;font-weight:700">'+k[1]+'</div><div class="sub">'+k[2]+'</div><button class="chip" style="align-self:flex-start;margin-top:6px" onclick="verLista(\''+k[5]+'\')">VER</button></div>'; }).join('')+'</div>';
+  h+='<div id="lista" class="card '+(LISTA?'':'oculto')+'" style="margin-bottom:14px"></div>';
+  h+='<div class="card fila" style="justify-content:space-between;margin-bottom:10px"><span class="tit">PRODUCTOS CON STOCK BAJO · '+s.bajo+'</span><button class="chip" onclick="verLista(\'BAJO\')">VER</button></div>';
+  h+='<div class="card fila" style="justify-content:space-between;margin-bottom:14px"><span class="tit">PRODUCTOS SIN STOCK · '+s.sin+'</span><button class="chip" onclick="verLista(\'SIN\')">VER</button></div>';
+  h+='<div class="card fila resumen" style="gap:44px;margin-bottom:14px"><div class="sub" style="font-size:11px;letter-spacing:1.5px;line-height:1.4">RESUMEN<br>GENERAL</div>'+
+    '<div><div style="font-size:22px;font-weight:800;color:var(--green)">'+s.ok+'</div><div class="sub" style="font-size:11px">CON STOCK OK</div></div>'+
+    '<div><div style="font-size:22px;font-weight:800;color:var(--orange)">'+(s.bajo+s.sin)+'</div><div class="sub" style="font-size:11px">A REPONER</div></div>'+
+    '<div><div style="font-size:22px;font-weight:800">'+cats.length+'</div><div class="sub" style="font-size:11px">CATEGORÍAS</div></div>'+
+    (D.tienePrecio?'<div><div style="font-size:22px;font-weight:800">'+fmt(D.productos.reduce(function(a,x){return a+Math.max(0,x.cant)*(x.precio||0);},0))+'</div><div class="sub" style="font-size:11px">VALOR DEL STOCK</div></div>':'')+'</div>';
+  h+='<div class="g3" style="margin-bottom:14px">'+
+    '<div class="card col" style="gap:12px"><div class="tit">PRODUCTOS POR CATEGORÍA</div><div class="fila" style="gap:14px"><svg width="130" height="130" viewBox="0 0 130 130" role="img" aria-label="'+s.tot+' productos por categoría" style="flex:none">'+arcs+'<text x="65" y="72" text-anchor="middle" fill="var(--tx)" font-size="24" font-weight="800">'+s.tot+'</text></svg><div style="flex:1;display:flex;flex-direction:column;gap:5px">'+top.map(function(x,i){return '<div class="fila" style="gap:8px;font-size:11.5px"><span style="width:9px;height:9px;border-radius:3px;background:'+P[i]+';flex:none"></span><span class="sub" style="flex:1;font-size:11.5px">'+esc(x[0])+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div></div></div>'+
+    '<div class="card col" style="gap:12px"><div class="tit">UNIDADES POR CATEGORÍA</div>'+catsU.map(function(c,i){ return '<div class="col" style="gap:6px"><div class="fila" style="justify-content:space-between;font-size:12.5px"><span>'+esc(c)+'</span><b>'+fmt(s.catU[c])+'</b></div><div class="barra"><div style="background:'+P[i]+';width:'+Math.round(s.catU[c]/maxU*100)+'%"></div></div></div>'; }).join('')+'</div>'+
+    '<div class="card col" style="gap:12px"><div class="tit">ESTADO DEL INVENTARIO</div>'+[['Stock OK',s.ok,'var(--green)'],['Stock bajo',s.bajo,'var(--orange)'],['Sin stock',s.sin,'var(--red)']].map(function(e){ return '<div class="col" style="gap:6px"><div class="fila" style="justify-content:space-between;font-size:12.5px"><span>'+e[0]+'</span><b>'+e[1]+'</b></div><div class="barra"><div style="background:'+e[2]+';width:'+pct(e[1])+'%"></div></div></div>'; }).join('')+
+    '<div class="sub" style="line-height:1.5;border-top:1px solid var(--bd);padding-top:10px">Un producto entra en BAJO cuando su cantidad llega al mínimo que le pusiste.</div></div></div>';
+  if(D.tieneMovimientos) h+='<div class="card"><div class="tit" style="margin-bottom:8px">ÚLTIMOS MOVIMIENTOS</div>'+(D.movimientos.length?'<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th class="n">Cant.</th><th class="ocm">Quién</th></tr></thead><tbody>'+D.movimientos.slice(0,10).map(function(m){ return '<tr><td>'+esc(typeof m.fecha==='number'?new Date(m.fecha).toLocaleDateString('es-PE'):m.fecha)+'</td><td><span class="est '+(m.tipo==='SALIDA'?'BAJO':'OK')+'">'+esc(m.tipo)+'</span></td><td>'+esc(m.producto)+'</td><td class="n">'+fmt(m.cantidad)+'</td><td class="ocm">'+esc(m.quien)+'</td></tr>'; }).join('')+'</tbody></table>':'<div class="sub">Todavía no hay movimientos.</div>')+'</div>';
+  $('app').innerHTML=h;
+  if(LISTA) pintarLista();
+}
+function cambiaTema(t){ tema(t); srv('guardarTema',t).catch(function(){}); pintar(); }
+function verLista(f){ LISTA = (LISTA===f?null:f); pintar(); if(LISTA) $('lista').scrollIntoView({behavior:'smooth'}); }
+function pintarLista(){
+  var p=D.productos.filter(function(x){ return LISTA==='todos'||x.estado===LISTA; }).filter(function(x){ return !FILTRO||(x.nombre+' '+x.cat+' '+x.codigo).toLowerCase().indexOf(FILTRO.toLowerCase())>=0; });
+  var tit={todos:'TODOS LOS PRODUCTOS',BAJO:'PRODUCTOS CON STOCK BAJO',SIN:'PRODUCTOS SIN STOCK'}[LISTA];
+  $('lista').innerHTML='<div class="fila" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap"><span class="tit">'+tit+' · '+p.length+'</span><div class="fila" style="gap:8px"><input id="busca" placeholder="Buscar…" value="'+esc(FILTRO)+'" style="height:36px;width:220px"><button class="chip" onclick="verLista(LISTA)">CERRAR</button></div></div>'+
+    '<div style="overflow:auto;max-height:420px"><table><thead><tr><th>Producto</th><th class="ocm">Categoría</th><th class="n">Cantidad</th>'+(D.tieneMinimo?'<th class="n ocm">Mínimo</th>':'')+'<th>Estado</th></tr></thead><tbody>'+
+    p.map(function(x){ return '<tr><td>'+esc(x.nombre)+(x.codigo?' <span class="sub">'+esc(x.codigo)+'</span>':'')+'</td><td class="ocm">'+esc(x.cat)+'</td><td class="n">'+fmt(x.cant)+(x.unidad?' '+esc(x.unidad):'')+'</td>'+(D.tieneMinimo?'<td class="n ocm">'+(x.min==null?'':fmt(x.min))+'</td>':'')+'<td><span class="est '+x.estado+'">'+(x.estado==='SIN'?'SIN STOCK':x.estado)+'</span></td></tr>'; }).join('')+'</tbody></table></div>';
+  var b=$('busca'); b.oninput=function(){ FILTRO=this.value; var pos=this.selectionStart; pintarLista(); var n=$('busca'); n.focus(); n.setSelectionRange(pos,pos); };
+}
+
+/* ---------- Registrar movimiento ---------- */
+function modal(html){ cerrar(); var m=document.createElement('div'); m.className='modal'; m.id='modal'; m.innerHTML='<div class="caja">'+html+'</div>'; m.onclick=function(e){ if(e.target===m) cerrar(); }; document.body.appendChild(m); }
+function cerrar(){ var m=$('modal'); if(m) m.remove(); }
+function abrirMov(){
+  var tipo='SALIDA';
+  modal('<h3 style="margin:0 0 14px">Registrar movimiento</h3><div class="col">'+
+    '<div class="seg" style="align-self:flex-start"><button id="t-s" class="on">Salida</button><button id="t-e">Entrada</button></div>'+
+    '<div><label for="m-p">Producto</label><input id="m-p" list="dl-p" autocomplete="off" placeholder="Escribe para buscar"><datalist id="dl-p">'+D.productos.map(function(x){return '<option value="'+esc(x.nombre)+'">';}).join('')+'</datalist><div class="sub" id="m-hay" style="margin-top:4px"></div></div>'+
+    '<div class="fila"><div style="flex:1"><label for="m-c">Cantidad</label><input id="m-c" type="number" min="1" inputmode="decimal"></div><div style="flex:1"><label for="m-q">Quién</label><input id="m-q" list="dl-q" autocomplete="off"><datalist id="dl-q">'+D.quienes.map(function(q){return '<option value="'+esc(q)+'">';}).join('')+'</datalist></div></div>'+
+    '<div class="fila"><div style="flex:1"><label for="m-m">Motivo</label><input id="m-m" placeholder="Ej.: venta, compra, uso en taller"></div><div style="flex:1"><label for="m-d">Cliente / documento</label><input id="m-d"></div></div>'+
+    '<div class="err oculto" id="m-err"></div>'+
+    '<div class="fila"><button class="btn" style="flex:1" onclick="cerrar()">Cancelar</button><button class="btn prim" style="flex:1" id="m-ok">Guardar</button></div></div>');
+  $('t-s').onclick=function(){ tipo='SALIDA'; this.classList.add('on'); $('t-e').classList.remove('on'); };
+  $('t-e').onclick=function(){ tipo='ENTRADA'; this.classList.add('on'); $('t-s').classList.remove('on'); };
+  $('m-p').oninput=function(){ var v=this.value.trim().toLowerCase(), x=D.productos.filter(function(p){return p.nombre.toLowerCase()===v;})[0]; $('m-hay').textContent = x ? 'Hay '+fmt(x.cant)+(x.unidad?' '+x.unidad:'')+' en almacén' : ''; };
+  $('m-ok').onclick=function(){
+    var b=this, e=$('m-err'), p=$('m-p').value.trim(), c=Number($('m-c').value);
+    var x=D.productos.filter(function(q){return q.nombre.toLowerCase()===p.toLowerCase();})[0];
+    var msg = !x ? 'Elige un producto de la lista' : !(c>0) ? 'Escribe la cantidad' : (tipo==='SALIDA' && c>x.cant) ? 'Solo hay '+fmt(x.cant)+' de ese producto' : '';
+    if(msg){ e.textContent=msg; e.classList.remove('oculto'); return; }
+    b.disabled=true; b.textContent='Guardando…';
+    srv('registrarMovimiento',{tipo:tipo,producto:x.nombre,cantidad:c,quien:$('m-q').value,motivo:$('m-m').value,doc:$('m-d').value})
+      .then(function(r){ D=r; cerrar(); pintar(); toast('✅ '+(tipo==='SALIDA'?'Salida':'Entrada')+' guardada'); })
+      .catch(function(er){ b.disabled=false; b.textContent='Guardar'; e.textContent=er.message; e.classList.remove('oculto'); });
+  };
+}
+
+/* ---------- Copiar para Excel ---------- */
+function copiarExcel(){
+  var p=D.productos.filter(function(x){return x.estado!=='OK';}).sort(function(a,b){ return (a.estado==='SIN'?0:1)-(b.estado==='SIN'?0:1) || a.cant-b.cant; });
+  var txt='PRODUCTO\tCANTIDAD ACTUAL\t'+(D.tieneMinimo?'MÍNIMO\t':'')+'ESTADO\n'+p.map(function(x){ return x.nombre+'\t'+x.cant+'\t'+(D.tieneMinimo?(x.min==null?'':x.min)+'\t':'')+(x.estado==='SIN'?'SIN STOCK':'BAJO'); }).join('\n');
+  modal('<h3 style="margin:0 0 6px">Productos para reponer</h3><div class="sub" style="margin-bottom:10px">'+p.length+' productos. Cópialos y pégalos en Excel para pedir la compra.</div><textarea id="x-t" readonly>'+esc(txt)+'</textarea><div class="fila" style="margin-top:12px"><button class="btn" style="flex:1" onclick="cerrar()">Cerrar</button><button class="btn prim" style="flex:1" id="x-c">Copiar</button></div>');
+  $('x-c').onclick=function(){ var t=$('x-t'); t.select(); try{ document.execCommand('copy'); toast('Copiado'); }catch(e){} if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(function(){toast('Copiado');}).catch(function(){}); };
+}
+
+cargar();
+</script>
+</body>
+</html>
